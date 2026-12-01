@@ -74,6 +74,9 @@ svg.map{width:100%;height:auto;display:block;margin-top:12px;background:#eef3e6;
 .mapwrap svg.map{margin-top:0;touch-action:none;user-select:none;-webkit-user-select:none}
 .zoomctl{position:absolute;left:8px;bottom:8px;display:flex;flex-direction:column;align-items:center;gap:5px}
 .zoomctl button{width:36px;height:36px;border-radius:10px;border:1px solid #d6dad3;background:#fff;color:#23301f;font:inherit;font-size:22px;font-weight:700;line-height:1;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.zoomctl button.gps{color:#5f675e;display:grid;place-items:center;margin-bottom:4px}
+.zoomctl button.gps[aria-pressed="true"]{color:#fff;background:#1e6bff;border-color:#1e6bff}
+.zoomctl button.gps.wait{animation:pulse 1s infinite}
 .zoomctl span{font-size:11px;font-weight:700;color:#23301f;background:rgba(255,255,255,.85);border-radius:999px;padding:2px 7px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12px;color:var(--muted)}
 .legend span{display:inline-flex;align-items:center;gap:6px}.legend b{font-weight:500}
@@ -324,6 +327,7 @@ svg.map{width:100%;height:auto;display:block;margin-top:12px;background:#eef3e6;
     <div class="mapwrap">
       <div id="map"></div>
       <div class="zoomctl" role="group" aria-label="지도 확대/축소" data-en-aria="Map zoom">
+        <button type="button" id="gpsBtn" class="gps" aria-pressed="false" aria-label="내 위치 (GPS)" data-en-aria="My location (GPS)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
         <button type="button" id="zoomIn" aria-label="확대" data-en-aria="Zoom in">+</button>
         <button type="button" id="zoomOut" aria-label="축소" data-en-aria="Zoom out">−</button>
         <button type="button" id="zoomReset" aria-label="전체 보기" data-en-aria="Show whole map">⤢</button>
@@ -493,7 +497,7 @@ const GRID = { W: 284, H: 346, C: 4,
 // 구역·입구가 길과 만나는 칸 [x, y]
 const ANCH = {"tropical":[79,71],"bird":[151,60],"kid":[64,118],"monkey":[128,133],"beast":[209,118],"herb":[119,181],"sea":[224,275],"gateTop":[180,29],"gateLeft":[49,130]};
 const GATES = ['gateTop', 'gateLeft'];
-const PX_PER_MIN = 110;   // 지도 110px ≈ 걸어서 1분 (예시 값)
+const PX_PER_MIN = 245;   // 지도 1m ≈ 4.07px (GPS 좌표로 계산) · 아이와 걷는 속도 분당 약 60m
 const ARRIVE_PX = 110;    // 이 거리 안에 들어오면 도착으로 판단
 const pxDist = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
 const cellOf = key => key === 'start' ? S.startCell : ANCH[key];
@@ -1214,9 +1218,14 @@ function renderOverlay() {
     // 2) 지금 가야 할 구간: 진한 파랑, 맨 위
     if (cur >= 0) { const p = legs[cur]; g += `${line(p, 12, '#fff')}${line(p, 8, ROUTE_NOW)}${arrows(p, 32 * u, 2.8 * u, '#fff')}`; }
     const [sx, sy] = S.pos ? [S.pos.x, S.pos.y] : cellPx(ANCH[res.start]);
+    if (S.gps && S.pos && S.gpsAcc) g += `<circle cx="${sx}" cy="${sy}" r="${Math.min(400, S.gpsAcc * GEO_PX_PER_M)}" fill="#1e6bff" fill-opacity=".12" stroke="#1e6bff" stroke-opacity=".35" stroke-width="${u}"/>`;
     g += `<g aria-hidden="true" transform="translate(${sx},${sy}) scale(${u})"><circle r="8" fill="#2878db" stroke="#fff" stroke-width="3"/>
-      <text y="24" text-anchor="middle" font-size="12" font-weight="700" fill="#2878db" stroke="#fff" stroke-width="3.5" paint-order="stroke">${tr('출발', 'Start')}</text></g>`;
+      <text y="24" text-anchor="middle" font-size="12" font-weight="700" fill="#2878db" stroke="#fff" stroke-width="3.5" paint-order="stroke">${S.gps && S.pos ? tr('내 위치', 'You') : tr('출발', 'Start')}</text></g>`;
     res.stops.forEach((s, i) => { nums[s.a.id] = i; });
+  }
+  if (!(res && res.stops.length) && S.gps && S.pos) {
+    if (S.gpsAcc) g += `<circle cx="${S.pos.x}" cy="${S.pos.y}" r="${Math.min(400, S.gpsAcc * GEO_PX_PER_M)}" fill="#1e6bff" fill-opacity=".12" stroke="#1e6bff" stroke-opacity=".35" stroke-width="${u}"/>`;
+    g += `<g transform="translate(${S.pos.x},${S.pos.y}) scale(${u})"><circle r="8" fill="#1e6bff" stroke="#fff" stroke-width="3"/></g>`;
   }
   const mark = (id, attrs, fill, label) => {
     const z = ZONES[A[id].zone];
@@ -1280,6 +1289,7 @@ $('map').addEventListener('wheel', e => {
   const [cx, cy] = toMapXY(e.clientX, e.clientY);
   zoomAt(e.deltaY < 0 ? 1.2 : 1 / 1.2, cx, cy);
 }, { passive: false });
+$('gpsBtn').addEventListener('click', startGPS);
 $('zoomIn').addEventListener('click', () => zoomAt(1.5, MV.x + MV.w / 2, MV.y + MV.h / 2));
 $('zoomOut').addEventListener('click', () => zoomAt(1 / 1.5, MV.x + MV.w / 2, MV.y + MV.h / 2));
 $('zoomReset').addEventListener('click', () => { MV.x = 0; MV.y = 0; MV.w = MAP_W; applyView(); });
@@ -1290,6 +1300,62 @@ function geoMsg(t) { $('geoMsg').textContent = t; }
 function updateStart() {
   delete FIELD.start;
   S.startCell = S.pos ? snapCell(S.pos) : null;
+}
+/* ---- GPS: 실제 위치 → 지도 그림 좌표 ----
+ * 오픈스트리트맵의 열대동물관·물새장·맹수마을·바다동물관 좌표 4곳으로 맞춘 변환식 (오차 약 2~9m)
+ * 지도 그림 바깥(동물원 밖)이면 위치를 쓰지 않고 입구에서 출발 */
+const GEO0 = { lat: 37.5485, lng: 127.0825 };
+const GEO_X = [4.22760374, -0.94325704, 733.31469551];   // 지도 x = a·동쪽(m) + b·북쪽(m) + c
+const GEO_Y = [0.12698081, -3.94154029, 574.90831400];   // 지도 y
+const GEO_PX_PER_M = 4.07;
+function geoToMap(lat, lng) {
+  const e = (lng - GEO0.lng) * 111320 * Math.cos(GEO0.lat * Math.PI / 180), n = (lat - GEO0.lat) * 110540;
+  return { x: GEO_X[0] * e + GEO_X[1] * n + GEO_X[2], y: GEO_Y[0] * e + GEO_Y[1] * n + GEO_Y[2] };
+}
+let gpsWatch = null, gpsLast = null;
+function stopGPS(msg) {
+  if (gpsWatch !== null) { try { navigator.geolocation.clearWatch(gpsWatch); } catch (_) {} }
+  gpsWatch = null; S.gps = false; S.gpsAcc = null;
+  $('gpsBtn').setAttribute('aria-pressed', 'false'); $('gpsBtn').classList.remove('wait');
+  if (msg) geoMsg(msg);
+}
+function startGPS() {
+  if (gpsWatch !== null) {                                  // 다시 누르면 끄기
+    stopGPS(tr('📍 GPS를 껐어요. 지도를 누르거나 입구에서 출발해요.', '📍 GPS off. Tap the map or start at an entrance.'));
+    S.pos = null; updateStart(); if (S.planned) plan(); else renderMap(null); return;
+  }
+  if (!('geolocation' in navigator)) { geoMsg(tr('이 브라우저에서는 위치를 쓸 수 없어요.', 'Location isn’t available in this browser.')); return; }
+  $('gpsBtn').classList.add('wait'); $('gpsBtn').setAttribute('aria-pressed', 'true');
+  geoMsg(tr('📍 위치 확인 중… (위치 권한을 허용해 주세요)', '📍 Finding you… (please allow location access)'));
+  S.gps = true; gpsLast = null;
+  try {
+    gpsWatch = navigator.geolocation.watchPosition(onGPS, err => {
+      const m = err.code === 1 ? tr('위치 권한이 꺼져 있어요. 브라우저 설정에서 이 사이트의 위치 권한을 허용해 주세요.', 'Location permission is off. Allow it for this site in your browser settings.')
+        : err.code === 3 ? tr('위치를 찾는 데 시간이 오래 걸려요. 하늘이 보이는 곳에서 다시 눌러 주세요.', 'Locating took too long. Try again somewhere with open sky.')
+        : tr('위치를 찾을 수 없어요. 잠시 뒤 다시 눌러 주세요.', 'Couldn’t find your location. Try again shortly.');
+      if (err.code === 1 || !gpsLast) stopGPS('📍 ' + m);   // 권한 거부·첫 위치 실패만 끄고
+      else geoMsg(tr('📍 GPS 신호가 약해요. 계속 찾는 중… (마지막 위치로 안내 중)', '📍 Weak GPS signal. Still searching… (using last position)'));   // 일시적인 오류는 계속 추적
+    }, { enableHighAccuracy: true, maximumAge: 3000, timeout: 20000 });
+  } catch (e) { stopGPS(tr('📍 이 화면에서는 위치를 쓸 수 없어요. 공개 사이트 주소로 열어 주세요.', '📍 Location is blocked here. Open the public site address.')); }
+}
+function onGPS(p) {
+  $('gpsBtn').classList.remove('wait');
+  const m = geoToMap(p.coords.latitude, p.coords.longitude), acc = Math.round(p.coords.accuracy);
+  if (m.x < -60 || m.y < -60 || m.x > MAP_W + 60 || m.y > MAP_H + 60) {   // 지도 범위 밖 = 동물원 밖
+    geoMsg(tr(`📍 지금 동물원 밖에 있어요 (정확도 ±${acc}m). 입구에서 출발하는 루트로 보여 드려요.`, `📍 You’re outside the zoo (±${acc} m). Showing the route from an entrance.`));
+    if (S.pos) { S.pos = null; S.gpsAcc = null; updateStart(); if (S.planned) plan(); else renderMap(null); }
+    return;
+  }
+  const q = { x: clamp(m.x, 0, MAP_W), y: clamp(m.y, 0, MAP_H) };
+  S.gpsAcc = acc;
+  // 너무 자주 다시 계산하지 않게: 4m 넘게 움직였거나 10초 지났을 때만
+  const moved = !gpsLast || pxDist(q, gpsLast.p) > 16 || Date.now() - gpsLast.t > 10000;
+  if (!moved) return;
+  const first = !gpsLast;
+  gpsLast = { p: q, t: Date.now() };
+  geoMsg(tr(`📍 GPS 연결됨 · 정확도 ±${acc}m · 지금 위치에서 출발하는 루트예요.`, `📍 GPS on · ±${acc} m · route starts where you are.`));
+  if (first && MV.w < MAP_W) { MV.x = q.x - MV.w / 2; MV.y = q.y - MV.h / 2; applyView(); }   // 확대 중이면 내 위치로 이동
+  setPos(q);
 }
 function setPos(p) {
   S.pos = p; updateStart();
@@ -1539,6 +1605,7 @@ $('map').addEventListener('click', e => {
   const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
   const p = pt.matrixTransform(svg.getScreenCTM().inverse());
   if (!S.lastRes || pxDist(p, ZONES[S.lastRes.stops[0].a.zone]) > ARRIVE_PX) geoMsg(tr("📍 탭한 곳에서 출발하는 루트로 바꿨어요.", "📍 The route now starts where you tapped."));
+  if (S.gps) stopGPS();
   setPos({ x: p.x, y: p.y });
 });
 $('replan').addEventListener('click', () => {           // 체크한 곳은 갱신할 때 루트에서 뺌
