@@ -361,10 +361,10 @@ svg.map{width:100%;height:auto;display:block;margin-top:12px;background:#eef3e6;
     <div class="hint" data-en="📡 ESP32 sensors are in Kids’ Animal Village, Monkey Village and Predator Village. Ultrasonic = crowd level, PIR = animal movement (active/resting). The other 4 zones use demo data. Tap a zone card’s crowd bar on the visitor screen to change its value.">📡 ESP32 센서는 꼬마동물마을·원숭이마을·맹수마을에 연결돼요. 초음파 센서는 혼잡도, PIR 센서는 동물 움직임(활동 중/쉬는 중)이에요. 나머지 4개 구역은 시범 데이터예요. 방문자 화면의 구역 카드에서 혼잡도 막대를 누르면 값을 바꿔볼 수 있어요.</div>
   </section>
 
-  <p class="foot" data-en="※ <b>Only the crowd level of sensor zones is real.</b> Activity, other zones’ crowd levels, feeding times, indoor times, temperature limits, map layout and walking times are <b>example values</b>.<br>※ USB works only in Chrome or Edge on a PC. Close the Arduino IDE Serial Monitor first, or the port will be busy.<br>※ Arduino output is read at 9600 bps in two formats. ① Servo scan: <code>Detected: 12/37</code> → crowd from the count (0–8 quiet · 9–20 moderate · 21+ busy, same as the Arduino). ② <code>Distance: 54.2 cm</code> / <code>No Echo</code> → share of the last 20 s with someone within the distance above. For the servo scan, the distance is set by <code>detectionDistance</code> in the Arduino code.">
-    ※ <b>실제 값은 센서가 달린 구역의 혼잡도 하나뿐</b>이에요. 활동 상태, 다른 구역의 혼잡도, 밥시간, 입사 시간, 관람 가능 기온, 지도 배치, 걷는 시간은 모두 <b>임의로 넣은 예시 값</b>이에요.<br>
-    ※ USB 연결은 PC의 크롬이나 엣지에서만 돼요. 아두이노 IDE의 시리얼 모니터가 켜져 있으면 포트가 겹쳐서 연결이 안 되니 꼭 닫아 주세요.<br>
-    ※ 아두이노 출력은 9600bps로 두 가지를 읽어요. ① 서보 스캔 코드의 <code>Detected: 12/37</code> → 감지 개수로 혼잡도 계산 (0~8 한산 · 9~20 보통 · 21~ 혼잡, 아두이노 판정과 같음). ② <code>Distance: 54.2 cm</code> / <code>No Echo</code> → 최근 20초 동안 위의 기준 거리 안에 사람이 있었던 비율. 서보 스캔에서는 감지 거리를 아두이노 코드의 <code>detectionDistance</code>로 정해요.
+  <p class="foot" data-en="※ <b>Only the sensor zones’ crowd level (ultrasonic) and animal movement (PIR) are real.</b> Other zones, feeding times, indoor times, temperature limits and walking times are <b>example values</b>.<br>※ Each ESP32 sends its scan to Firebase over Wi-Fi about every 4 s: crowd from 19 scan points (0–4 quiet · 5–10 moderate · 11+ busy), PIR motion → active / no motion → resting. If no value arrives for 1 minute, that zone switches back to demo data.<br>※ USB backup works only in Chrome or Edge on a PC (115200 bps). Close the Arduino IDE Serial Monitor first.">
+    ※ <b>실제 값은 센서 구역의 혼잡도(초음파)와 동물 움직임(PIR)뿐</b>이에요. 다른 구역, 밥시간, 입사 시간, 관람 가능 기온, 걷는 시간은 <b>예시 값</b>이에요.<br>
+    ※ ESP32는 약 4초마다 스캔 결과를 Wi-Fi로 Firebase에 올려요. 혼잡도는 19칸 중 감지 개수로 정해요(0~4 한산 · 5~10 보통 · 11~ 혼잡). PIR에 움직임이 있으면 활동 중, 없으면 쉬는 중이에요. 1분 넘게 값이 안 오면 그 구역은 시범 데이터로 돌아가요.<br>
+    ※ 예비용 USB 연결은 PC의 크롬이나 엣지에서만 돼요(115200bps). 아두이노 IDE의 시리얼 모니터는 꼭 닫아 주세요.
   </p>
   </div>
 </div>
