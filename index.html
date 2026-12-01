@@ -193,6 +193,40 @@ svg.map{width:100%;height:auto;display:block;margin-top:12px;background:#eef3e6;
 .espnm .hint{margin-left:auto}
 .espv{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-size:13px}
 .usbbox summary{cursor:pointer;font-weight:700;font-size:14px}
+.atabs{display:flex;gap:6px;margin:0 0 16px;padding:4px;background:#f1f2ee;border-radius:14px}
+.atabs a{flex:1;text-align:center;padding:10px 6px;border-radius:10px;font-size:14px;font-weight:700;color:#5f675e;text-decoration:none}
+.atabs a.on{background:#fff;color:#23301f;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.zadmin{display:flex;flex-direction:column;gap:10px}
+.zrow{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff}
+.zrow.closed{background:#f6f6f4;border-style:dashed}
+.zrow.closed .zhead b{color:#9aa198;text-decoration:line-through}
+.zhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.zhead b{font-size:15px}
+.ztype{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px}
+.ztype.sensor{background:#e3eefb;color:#1f5fbf}
+.ztype.sim{background:#efeee9;color:#7a7d74}
+.zclose{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#b3261e;cursor:pointer}
+.zclose input{width:18px;height:18px;accent-color:#b3261e}
+.seg{display:flex;gap:4px;margin-top:10px;flex-wrap:wrap}
+.seg button{flex:1;min-width:64px;padding:8px 6px;border:1px solid #d9ded7;border-radius:10px;background:#f6f7f4;font:inherit;font-size:13px;font-weight:700;color:#4d554c;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--deep);border-color:var(--deep);color:#fff}
+.seg button:disabled{opacity:.4;cursor:default}
+.zcur{font-size:12px;color:var(--muted);margin-top:8px}
+.msum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;text-align:center}
+.msum div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 4px}
+.msum b{display:block;font-size:20px}.msum span{font-size:11px;color:var(--muted)}
+.mtablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.mtable{width:100%;border-collapse:collapse;font-size:13px;min-width:360px}
+.mtable th{text-align:left;font-size:11px;color:var(--muted);font-weight:700;padding:6px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+.mtable td{padding:9px 6px;border-bottom:1px solid #efeee9;vertical-align:top}
+.mtable tr.closed td{opacity:.5}
+.mtable .zn2{font-weight:700;white-space:nowrap}
+.mtable .src{display:block;font-size:10px;color:#9aa198;margin-top:2px;white-space:nowrap}
+.lv{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;white-space:nowrap}
+.lv.g{background:#e3f1e7;color:#2f7d4f}.lv.y{background:#fdf0d5;color:#9a6400}.lv.r{background:#fbe2df;color:#b3261e}.lv.n{background:#efeee9;color:#8a9087}
+.mbar{display:block;width:64px;height:5px;border-radius:3px;background:#e8eae5;margin-top:4px;overflow:hidden}
+.mbar i{display:block;height:100%}
+.acard.closedz{opacity:.55;background:#f6f6f4;border-style:dashed}
 .note{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.6}
 .foot{font-size:11px;color:var(--muted);margin-top:16px;line-height:1.7}
 </style>
@@ -315,9 +349,13 @@ svg.map{width:100%;height:auto;display:block;margin-top:12px;background:#eef3e6;
   <div class="view" data-view="admin" hidden>
   <section class="visit">
     <a class="toplink" href="index.html" target="_blank" rel="noopener" data-en="Open visitor site ↗">방문자 사이트 열기 ↗</a>
-    <div class="eyebrow" data-en="ADMIN">관리자</div>
-    <h2 class="vtitle" data-en="Sensors &amp; settings">센서 · 운영 설정</h2>
-    <p class="vsub" data-en="Changes here apply right away to route planning for visitors.">여기서 바꾼 값은 방문자 화면의 루트 계산에 바로 반영돼요.</p>
+    <nav class="atabs" aria-label="관리자 메뉴" data-en-aria="Admin menu">
+      <a href="#manage" class="on" data-en="① Zone management">① 구역 관리</a>
+      <a href="#monitor" class="" data-en="② Live status">② 실시간 현황</a>
+    </nav>
+    <div class="eyebrow" data-en="ADMIN · 1">관리자 · 1</div>
+    <h2 class="vtitle" data-en="Zone management">구역 관리</h2>
+    <p class="vsub" data-en="Changes here are saved to the server and apply to every visitor right away.">여기서 바꾼 값은 서버에 저장돼서 모든 방문자의 루트에 바로 반영돼요.</p>
   </section>
 
   <section class="panel">
@@ -325,22 +363,14 @@ svg.map{width:100%;height:auto;display:block;margin-top:12px;background:#eef3e6;
     <div class="live"><span class="dot" id="srvDot"></span><span id="srvText"></span></div>
   </section>
 
-  <section class="panel">
-    <h2><span data-en="📡 ESP32 sensors">📡 ESP32 센서 현황</span> <span class="hint" data-en="ultrasonic = crowd · PIR = animal movement">초음파 = 혼잡도 · PIR = 동물 움직임</span></h2>
-    <div class="esp" id="espTable"></div>
-  </section>
 
-  <details class="panel usbbox">
-    <summary data-en="🔌 Backup: connect an ESP32 by USB (when Wi-Fi isn’t available)">🔌 예비용: USB로 ESP32 직접 연결 (Wi-Fi가 안 될 때)</summary>
-    <h2 style="margin-top:12px"><span data-en="USB connection">USB 연결</span> <button class="btn usb" id="connect"></button></h2>
-    <div class="row">
-      <label class="field"><span data-en="Arduino zone">아두이노 연결 구역</span><select id="sensorAnimal"></select></label>
-      <label class="field"><span data-en="Counts as a person within (cm)">사람이 있다고 볼 거리 (cm 이하)</span><input type="number" id="nearCm" value="80" min="5" max="400" step="5"></label>
-    </div>
-    <div class="live"><span class="dot" id="usbDot"></span><span id="liveText"></span></div>
-    <div class="meter" aria-hidden="true"><b id="meterBar"></b></div>
-    <div class="usbmsg" id="usbMsg" role="alert"></div>
-  </details>
+
+  <section class="panel">
+    <h2><span data-en="🗺️ Zones (7)">🗺️ 구역별 설정 (7곳)</span></h2>
+    <p class="hint" style="margin:0 0 10px" data-en="📡 Sensor zone = ESP32 measures crowd &amp; animal movement · 🧪 Simulated zone = demo values. ‘Auto’ uses those values; pick a level to override. ‘Closed today’ removes the zone from every route.">📡 센서 연결 구역 = ESP32가 혼잡도·동물 움직임을 측정 · 🧪 시뮬레이션 구역 = 예시 값. ‘자동’은 그 값을 쓰고, 단계를 고르면 그 값으로 고정돼요. ‘오늘 휴관’을 켜면 모든 루트에서 빠져요.</p>
+    <div class="zadmin" id="zoneAdmin"></div>
+    <div class="usbmsg" id="zoneMsg" role="status"></div>
+  </section>
 
   <section class="panel">
     <h2 data-en="Visit conditions">관람 조건</h2>
@@ -355,16 +385,46 @@ svg.map{width:100%;height:auto;display:block;margin-top:12px;background:#eef3e6;
     <div class="src"><span class="dot-live"></span><span id="srcLabel"></span></div>
   </section>
 
-  <section class="panel">
-    <h2 data-en="Zones">구역 안내</h2>
-    <div class="hint" data-en="📡 ESP32 sensors are in Kids’ Animal Village, Monkey Village and Predator Village. Ultrasonic = crowd level, PIR = animal movement (active/resting). The other 4 zones use demo data. Tap a zone card’s crowd bar on the visitor screen to change its value.">📡 ESP32 센서는 꼬마동물마을·원숭이마을·맹수마을에 연결돼요. 초음파 센서는 혼잡도, PIR 센서는 동물 움직임(활동 중/쉬는 중)이에요. 나머지 4개 구역은 시범 데이터예요. 방문자 화면의 구역 카드에서 혼잡도 막대를 누르면 값을 바꿔볼 수 있어요.</div>
-  </section>
 
-  <p class="foot" data-en="※ <b>Only the crowd level of sensor zones is real.</b> Activity, other zones’ crowd levels, feeding times, indoor times, temperature limits, map layout and walking times are <b>example values</b>.<br>※ USB works only in Chrome or Edge on a PC. Close the Arduino IDE Serial Monitor first, or the port will be busy.<br>※ Arduino output is read at 9600 bps in two formats. ① Servo scan: <code>Detected: 12/37</code> → crowd from the count (0–8 quiet · 9–20 moderate · 21+ busy, same as the Arduino). ② <code>Distance: 54.2 cm</code> / <code>No Echo</code> → share of the last 20 s with someone within the distance above. For the servo scan, the distance is set by <code>detectionDistance</code> in the Arduino code.">
-    ※ <b>실제 값은 센서가 달린 구역의 혼잡도 하나뿐</b>이에요. 활동 상태, 다른 구역의 혼잡도, 밥시간, 입사 시간, 관람 가능 기온, 지도 배치, 걷는 시간은 모두 <b>임의로 넣은 예시 값</b>이에요.<br>
-    ※ USB 연결은 PC의 크롬이나 엣지에서만 돼요. 아두이노 IDE의 시리얼 모니터가 켜져 있으면 포트가 겹쳐서 연결이 안 되니 꼭 닫아 주세요.<br>
-    ※ 아두이노 출력은 9600bps로 두 가지를 읽어요. ① 서보 스캔 코드의 <code>Detected: 12/37</code> → 감지 개수로 혼잡도 계산 (0~8 한산 · 9~20 보통 · 21~ 혼잡, 아두이노 판정과 같음). ② <code>Distance: 54.2 cm</code> / <code>No Echo</code> → 최근 20초 동안 위의 기준 거리 안에 사람이 있었던 비율. 서보 스캔에서는 감지 거리를 아두이노 코드의 <code>detectionDistance</code>로 정해요.
+  <p class="foot" data-en="※ <b>Only the sensor zones’ crowd level (ultrasonic) and animal movement (PIR) are real.</b> Other zones, feeding times, indoor times, temperature limits and walking times are <b>example values</b>.<br>※ Each ESP32 sends its scan to Firebase over Wi-Fi about every 4 s: crowd from 19 scan points (0–4 quiet · 5–10 moderate · 11+ busy), PIR motion → active / no motion → resting. If no value arrives for 1 minute, that zone switches back to demo data.<br>※ USB backup works only in Chrome or Edge on a PC (115200 bps). Close the Arduino IDE Serial Monitor first.">
+    ※ <b>실제 값은 센서 구역의 혼잡도(초음파)와 동물 움직임(PIR)뿐</b>이에요. 다른 구역, 밥시간, 입사 시간, 관람 가능 기온, 걷는 시간은 <b>예시 값</b>이에요.<br>
+    ※ ESP32는 약 4초마다 스캔 결과를 Wi-Fi로 Firebase에 올려요. 혼잡도는 19칸 중 감지 개수로 정해요(0~4 한산 · 5~10 보통 · 11~ 혼잡). PIR에 움직임이 있으면 활동 중, 없으면 쉬는 중이에요. 1분 넘게 값이 안 오면 그 구역은 시범 데이터로 돌아가요.<br>
+    ※ 예비용 USB 연결은 PC의 크롬이나 엣지에서만 돼요(115200bps). 아두이노 IDE의 시리얼 모니터는 꼭 닫아 주세요.
   </p>
+  </div>
+
+  <!-- ===== 관리자 2 · 실시간 현황 ===== -->
+  <div class="view" data-view="monitor" hidden>
+  <section class="visit">
+    <a class="toplink" href="index.html" target="_blank" rel="noopener" data-en="Open visitor site ↗">방문자 사이트 열기 ↗</a>
+    <nav class="atabs" aria-label="관리자 메뉴" data-en-aria="Admin menu">
+      <a href="#manage" class="" data-en="① Zone management">① 구역 관리</a>
+      <a href="#monitor" class="on" data-en="② Live status">② 실시간 현황</a>
+    </nav>
+    <div class="eyebrow" data-en="ADMIN · 2">관리자 · 2</div>
+    <h2 class="vtitle" data-en="Live status">실시간 현황</h2>
+    <p class="vsub" data-en="Crowd, noise and animal movement for all 7 zones, updated every second.">7개 구역의 혼잡도·소음·동물 움직임을 한눈에 봐요. 1초마다 새로 고쳐져요.</p>
+  </section>
+  <section class="panel">
+    <div class="msum" id="monSum"></div>
+    <div class="mtablewrap"><table class="mtable" id="monTable"></table></div>
+    <p class="hint" style="margin:10px 0 0" data-en="Noise: GOOD under 150 · CAUTION 150–349 · WARNING 350+ (same as the noise screen). Sensor zones show noise only if the ESP32 has a sound sensor (USE_SOUND = true).">소음 기준: 150 미만 좋음 · 150~349 주의 · 350 이상 경고 (소음 안내 화면과 같은 기준). 센서 구역의 소음은 ESP32에 소리 센서를 달았을 때(USE_SOUND = true)만 보여요.</p>
+  </section>
+  <section class="panel">
+    <h2><span data-en="📡 ESP32 sensors">📡 ESP32 센서 현황</span> <span class="hint" data-en="ultrasonic = crowd · PIR = animal movement">초음파 = 혼잡도 · PIR = 동물 움직임</span></h2>
+    <div class="esp" id="espTable"></div>
+  </section>
+  <details class="panel usbbox">
+    <summary data-en="🔌 Backup: connect an ESP32 by USB (when Wi-Fi isn’t available)">🔌 예비용: USB로 ESP32 직접 연결 (Wi-Fi가 안 될 때)</summary>
+    <h2 style="margin-top:12px"><span data-en="USB connection">USB 연결</span> <button class="btn usb" id="connect"></button></h2>
+    <div class="row">
+      <label class="field"><span data-en="Arduino zone">아두이노 연결 구역</span><select id="sensorAnimal"></select></label>
+      <label class="field"><span data-en="Counts as a person within (cm)">사람이 있다고 볼 거리 (cm 이하)</span><input type="number" id="nearCm" value="80" min="5" max="400" step="5"></label>
+    </div>
+    <div class="live"><span class="dot" id="usbDot"></span><span id="liveText"></span></div>
+    <div class="meter" aria-hidden="true"><b id="meterBar"></b></div>
+    <div class="usbmsg" id="usbMsg" role="alert"></div>
+  </details>
   </div>
 </div>
 
@@ -510,21 +570,17 @@ function baselineActive(a, t) {
 
 /* ================= 4. 데이터 소스 (시뮬레이터) ================= */
 // 15초마다 값을 새로 만들되, 대부분은 이전 상태를 유지해서 루트가 갑자기 뒤집히지 않게 함
+// 시뮬레이션 구역 값: 시간으로 정해지는 값이라 관리자·방문자 모든 기기에서 똑같이 보임
+function hash01(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return ((h >>> 0) % 100000) / 100000; }
 const Simulator = {
-  snapshot(now, prev = {}) {
-    const out = {};
+  snapshot(now) {
+    const out = {}, t = Date.now();
+    const s2 = Math.floor(t / 120000), s1 = Math.floor(t / 60000), s15 = Math.floor(t / 15000);   // 2분 / 1분 / 15초마다 바뀜
     for (const a of ANIMALS) {
-      const p = prev[a.id];
-      let state;
-      if (p && p.state !== 'not_sensing' && Math.random() < 0.85) state = p.state;
-      else {
-        const r = Math.random();
-        state = r < 0.04 ? 'not_sensing' : r < 0.08 ? 'not_visible'
-          : Math.random() < baselineActive(a, now) ? 'active' : 'sleeping';
-      }
-      const fresh = clamp(baselineCrowd(a, now) + (Math.random() - 0.5) * 0.3);
-      const crowd = p && !p.live ? clamp(p.crowd * 0.7 + fresh * 0.3) : fresh;
-      out[a.id] = { state, crowd, ts: Date.now() };
+      const state = hash01(`${a.id}:v:${s2}`) < 0.04 ? 'not_visible' : hash01(`${a.id}:a:${s2}`) < baselineActive(a, now) ? 'active' : 'sleeping';
+      const crowd = clamp(baselineCrowd(a, now) + (hash01(`${a.id}:c:${s1}`) - 0.5) * 0.3);
+      const noise = Math.round(Math.max(0, 60 + crowd * 420 + (hash01(`${a.id}:n:${s15}`) - 0.5) * 120));
+      out[a.id] = { state, crowd, noise, ts: t };
     }
     return out;
   },
@@ -533,12 +589,23 @@ const Simulator = {
 const Manual = { state: {}, crowd: {} };
 const STATE_CYCLE = ['active', 'sleeping', 'not_visible'];
 const CROWD_CYCLE = [0.15, 0.5, 0.85];
+// 관리자가 지정한 혼잡도(서버 zoo/manual)를 덮어씀 — 센서 값보다 우선
 function applyManual() {
   for (const a of ANIMALS) {
     const s = S.sensors[a.id]; if (!s) continue;
-    if (Manual.state[a.id]) s.state = Manual.state[a.id];
-    if (Manual.crowd[a.id] != null && !s.live) s.crowd = Manual.crowd[a.id];
+    if (Manual.crowd[a.id] != null) { s.crowd = Manual.crowd[a.id]; s.live = false; s.manual = true; } else s.manual = false;
   }
+}
+// 소음 단계 (소음 안내 화면과 같은 기준: 150 / 350)
+const noiseLevel = n => (n == null ? null : n >= 350 ? 'WARNING' : n >= 150 ? 'CAUTION' : 'GOOD');
+// 서버의 관리자 설정 → 이 기기에 적용
+function applyManualRemote(m) {
+  m = m || {};
+  const changed = JSON.stringify(m) !== JSON.stringify(Remote.manual || {});
+  Remote.manual = m;
+  for (const a of ANIMALS) Manual.crowd[a.id] = m[a.id] && typeof m[a.id].crowd === 'number' ? m[a.id].crowd : null;
+  S.closed = new Set(ANIMALS.filter(a => m[a.id] && m[a.id].closed).map(a => a.id));
+  if (changed) { applyLive(); applyManual(); renderGrid(); if (S.planned) plan(); renderAdmin(); }
 }
 
 /* ================= 4-1. 아두이노 USB (Web Serial) ================= */
@@ -695,6 +762,7 @@ async function pullRemote() {
   try {
     const d = (await fbReq('')) || {};
     Remote.live = d.live || {};
+    applyManualRemote(d.manual);
     for (const [id, v] of Object.entries(Remote.live)) {
       const p = Remote.seen[id];
       if (!p || p.ts !== v.ts) Remote.seen[id] = { ts: v.ts, at: Date.now() };
@@ -769,6 +837,70 @@ function renderEsp() {
     </div>`;
   }).join('');
 }
+const CROWD_SET = [['auto', null], ['low', 0.15], ['mid', 0.5], ['high', 0.85]];
+function crowdSrc(a) {
+  const s = S.sensors[a.id] || {};
+  return Manual.crowd[a.id] != null ? tr('관리자 지정', 'set by admin') : s.live ? tr('센서 실측', 'live sensor') : a.sensor ? tr('센서 신호 없음 → 시뮬레이션', 'no sensor signal → simulated') : tr('시뮬레이션', 'simulated');
+}
+function renderAdmin() {
+  const el = $('zoneAdmin'); if (!el || SITE !== 'admin') return;
+  const CL = crowdNames();
+  el.innerHTML = ANIMALS.map(a => {
+    const closed = S.closed.has(a.id), cur = Manual.crowd[a.id], s = S.sensors[a.id] || { crowd: 0 };
+    const labels = [a.sensor ? tr('자동 (센서)', 'Auto (sensor)') : tr('자동 (시뮬)', 'Auto (sim)'), CL[1], CL[2], CL[3]];
+    return `<div class="zrow ${closed ? 'closed' : ''}">
+      <div class="zhead"><b>${a.emoji} ${nm(a)}</b>
+        <span class="ztype ${a.sensor ? 'sensor' : 'sim'}">${a.sensor ? tr('📡 센서 연결 구역', '📡 Sensor zone') : tr('🧪 시뮬레이션 구역', '🧪 Simulated zone')}</span>
+        <label class="zclose"><input type="checkbox" data-close="${a.id}" ${closed ? 'checked' : ''}>${tr('오늘 휴관', 'Closed today')}</label></div>
+      <div class="seg" role="group" aria-label="${tr(`${nm(a)} 혼잡도`, `${nm(a)} crowd`)}">${CROWD_SET.map(([k, v], i) =>
+        `<button type="button" data-z="${a.id}" data-crowd="${k}" aria-pressed="${(v === null ? cur == null : cur === v)}" ${closed ? 'disabled' : ''}>${labels[i]}</button>`).join('')}</div>
+      <div class="zcur">${closed ? tr('🚫 오늘 휴관 · 방문자 루트에서 빠져요', '🚫 Closed today · removed from visitor routes')
+        : tr(`지금 적용: 혼잡도 ${Math.round(s.crowd * 100)}% · ${CL[crowdLevel(s.crowd)]} (${crowdSrc(a)})`, `Now: crowd ${Math.round(s.crowd * 100)}% · ${CL[crowdLevel(s.crowd)]} (${crowdSrc(a)})`)}</div>
+    </div>`;
+  }).join('');
+}
+async function saveManual(id, patch) {
+  const m = { ...(Remote.manual || {}) }, cur = { ...(m[id] || {}), ...patch };
+  if (cur.crowd == null) delete cur.crowd;
+  if (!cur.closed) delete cur.closed;
+  if (Object.keys(cur).length) m[id] = cur; else delete m[id];
+  applyManualRemote(m);                                   // 이 화면에 바로 반영
+  try {
+    await fbReq(`/manual/${id}`, Object.keys(cur).length ? 'PUT' : 'DELETE', Object.keys(cur).length ? cur : undefined);
+    $('zoneMsg').textContent = '';
+  } catch (e) { $('zoneMsg').textContent = tr('⚠ 서버에 저장하지 못했어요: ', '⚠ Couldn’t save to the server: ') + fbErrText(e); }
+}
+
+// 관리자 2: 실시간 현황
+function renderMonitor() {
+  const tb = $('monTable'); if (!tb || SITE !== 'admin') return;
+  const CL = crowdNames(), LVC = ['', 'g', 'y', 'r'];
+  const NL = { GOOD: [tr('좋음', 'Good'), 'g'], CAUTION: [tr('주의', 'Caution'), 'y'], WARNING: [tr('경고', 'Warning'), 'r'] };
+  let busy = 0, loud = 0;
+  const rows = ANIMALS.map(a => {
+    const s = S.sensors[a.id] || { crowd: 0 }, closed = S.closed.has(a.id), v = Remote.live[a.id], on = a.sensor && remoteFresh(a.id);
+    const cl = crowdLevel(s.crowd); if (!closed && cl === 3) busy++;
+    // 소음: 센서 구역은 ESP32 값(소리 센서가 있을 때), 시뮬레이션 구역은 예시 값
+    let noise = null, nsrc = '';
+    if (a.sensor) { if (on && typeof v.noise === 'number') { noise = v.noise; nsrc = tr('센서', 'sensor'); } else nsrc = on ? tr('소리 센서 없음', 'no sound sensor') : tr('신호 없음', 'no signal'); }
+    else { noise = s.noise; nsrc = tr('시뮬레이션', 'simulated'); }
+    const nl = noiseLevel(noise); if (!closed && nl === 'WARNING') loud++;
+    const m = a.sensor ? remoteMotion(a.id) : null;
+    const animal = closed ? '—' : m !== null ? (m ? tr('🐾 활동 중', '🐾 Active') : tr('💤 쉬는 중', '💤 Resting')) : stateLabel(s.state);
+    const asrc = m !== null ? 'PIR' : tr('시뮬레이션', 'simulated');
+    const ago = on && typeof v.ts === 'number' ? Math.max(0, Math.round((Date.now() - v.ts) / 1000)) : null;
+    const sig = !a.sensor ? `<span class="lv n">${tr('시뮬', 'Sim')}</span>` : on ? `<span class="lv g">📶 ${tr(`${ago}초 전`, `${ago}s`)}</span>` : `<span class="lv r">${tr('끊김', 'Offline')}</span>`;
+    return `<tr class="${closed ? 'closed' : ''}">
+      <td class="zn2">${a.emoji} ${nm(a)}<span class="src">${closed ? tr('🚫 오늘 휴관', '🚫 Closed today') : a.sensor ? tr('📡 센서 구역', '📡 Sensor zone') : tr('🧪 시뮬레이션', '🧪 Simulated')}</span></td>
+      <td><span class="lv ${LVC[cl]}">${CL[cl]} ${Math.round(s.crowd * 100)}%</span><span class="mbar"><i style="width:${Math.round(s.crowd * 100)}%;background:${['', '#2f7d4f', '#d99a00', '#c0392b'][cl]}"></i></span><span class="src">${crowdSrc(a)}</span></td>
+      <td>${nl ? `<span class="lv ${NL[nl][1]}">${NL[nl][0]} ${noise}</span>` : '<span class="lv n">—</span>'}<span class="src">${nsrc}</span></td>
+      <td>${animal}<span class="src">${asrc}</span></td>
+      <td>${sig}</td></tr>`;
+  }).join('');
+  tb.innerHTML = `<thead><tr><th>${tr('구역', 'Zone')}</th><th>${tr('혼잡도', 'Crowd')}</th><th>${tr('소음', 'Noise')}</th><th>${tr('동물', 'Animals')}</th><th>${tr('신호', 'Signal')}</th></tr></thead><tbody>${rows}</tbody>`;
+  $('monSum').innerHTML = `<div><b>${busy}</b><span>${tr('혼잡한 구역', 'Busy zones')}</span></div><div><b>${loud}</b><span>${tr('소음 경고', 'Noise warnings')}</span></div><div><b>${S.closed.size}</b><span>${tr('오늘 휴관', 'Closed today')}</span></div>`;
+}
+
 function renderServer() {
   renderEsp();
   const el = $('srvText'); if (!el) return;
@@ -786,9 +918,9 @@ function renderServer() {
 function applyLive() {
   for (const a of ANIMALS) if (S.sensors[a.id]) S.sensors[a.id].live = false;
   const vals = {};
-  for (const a of ANIMALS) { const r = remoteCrowd(a.id); if (r !== null) vals[a.id] = r; }
+  for (const a of ANIMALS) { if (Manual.crowd[a.id] != null) continue; const r = remoteCrowd(a.id); if (r !== null) vals[a.id] = r; }
   const c = liveCrowd();
-  if (c !== null) vals[sensorId()] = c;
+  if (c !== null && Manual.crowd[sensorId()] == null) vals[sensorId()] = c;
   for (const [id, v] of Object.entries(vals)) {
     const a = A[id]; if (!a) continue;
     const s = S.sensors[id] || (S.sensors[id] = { ts: Date.now() });
@@ -896,7 +1028,7 @@ function setWheel(total, smooth) {
 }
 
 applyStatic();
-const S = { priority: [], budget: 60, noTime: false, noPref: false, now: OPEN, temp: 8, selected: new Set(), visited: new Set(), sensors: {}, planned: false, updatedAt: null,
+const S = { closed: new Set(), priority: [], budget: 60, noTime: false, noPref: false, now: OPEN, temp: 8, selected: new Set(), visited: new Set(), sensors: {}, planned: false, updatedAt: null,
             pos: null, startCell: null, checked: new Set(), lastRes: null };
 const stateLabel = st => (LANG === 'en' ? { active: 'Active', sleeping: 'Resting', not_visible: 'Hidden', not_sensing: 'No sensor' }
   : { active: '활동 중', sleeping: '쉬는 중', not_visible: '안 보임', not_sensing: '센서 없음' })[st];
@@ -976,12 +1108,12 @@ function renderGrid() {
     const st = cold ? 'not_visible' : s.state;
     const label = cold ? tr(`${a.minTemp}℃ 미만 비공개`, `Closed below ${a.minTemp}℃`) : stateLabel(st);
     const sel = S.selected.has(a.id), rank = S.priority.indexOf(a.id) + 1;
-    return `<button class="acard ${sel ? 'sel' : ''} ${cold ? 'blocked' : ''} ${S.visited.has(a.id) ? 'done' : ''}" data-id="${a.id}" aria-pressed="${sel}"
+    return `<button class="acard ${sel ? 'sel' : ''} ${S.closed.has(a.id) ? 'closedz' : ''} ${cold ? 'blocked' : ''} ${S.visited.has(a.id) ? 'done' : ''}" data-id="${a.id}" aria-pressed="${sel}"
         aria-label="${nm(a)}${sel && !S.noPref ? ` ${tr(`${rank}순위`, `priority ${rank}`)}` : ''}">
       ${sel && !S.noPref ? `<span class="rank">${rank}</span>` : ''}
       <span class="av">${a.emoji}</span><span class="anm">${nm(a)}</span><span class="azn">${zn(a.zone)}</span>
-      <span class="badge ${a.sensor ? 'b-active' : 'b-not_sensing'}" title="${a.sensor ? tr("ESP32 센서 연결 구역", "Has an ESP32 sensor") : tr("시뮬레이션 데이터 사용", "Uses simulated data")}">${a.sensor ? tr("센서 연결 구역", "Sensor zone") : tr("시뮬레이션 구역", "Simulated zone")}</span>
-      <span class="crowdrow" data-act="crowd" title="${tr('혼잡도 값을 바꿔보기', 'Tap to change crowd level')}"><span class="crowd l${crowdLevel(s.crowd)}"><i></i><i></i><i></i></span>${s.live ? `<span class="livetag">📡 ${tr('실측', 'Live')}</span>` : `${tr('혼잡도', 'Crowd')}${Manual.crowd[a.id] != null ? ' ✎' : ''}`}</span></button>`;
+      ${S.closed.has(a.id) ? `<span class="badge b-not_visible">${tr('오늘 휴관', 'Closed today')}</span>` : ''}
+      <span class="crowdrow"><span class="crowd l${crowdLevel(s.crowd)}"><i></i><i></i><i></i></span>${tr('혼잡도', 'Crowd')} · ${crowdNames()[crowdLevel(s.crowd)]}</span></button>`;
   }).join('');
   $('selCount').textContent = S.noPref ? tr("전체 선택", "All zones") : tr(`${S.selected.size} / ${ANIMALS.length} 선택`, `${S.selected.size} / ${ANIMALS.length} selected`);
   $('noAnimal').setAttribute('aria-pressed', S.noPref);
@@ -1178,7 +1310,8 @@ function plan() {
   err.textContent = '';
   const skipSleep = $('sleepMode').value === 'skip';
   const blocked = sel.filter(tooCold);
-  const todo = sel.filter(a => !tooCold(a) && !S.visited.has(a.id));
+  const closedSel = sel.filter(a => S.closed.has(a.id));
+  const todo = sel.filter(a => !tooCold(a) && !S.visited.has(a.id) && !S.closed.has(a.id));
   const hidden = todo.filter(isHidden);
   const skipped = skipSleep ? todo.filter(isResting) : [];
   let list = todo.filter(a => !isHidden(a) && !skipped.includes(a));
@@ -1187,7 +1320,7 @@ function plan() {
   $('updLabel').textContent = S.updatedAt ? tr(`${S.updatedAt} 기준`, `as of ${S.updatedAt}`) : '';
   $('routeSub').textContent = `${budgetMin() ? fmtDur(budgetMin()) : tr('시간 제한 없이', 'No time limit')} · ${S.noPref ? tr('모든 구역', 'All zones') : sel.map(a => nm(a)).join(' → ')}`;
   const outNote = () => {
-    let t = '';
+    let t = closedSel.length ? `${tr('🚫 오늘 휴관이라 뺐어요: ', '🚫 Closed today, left out: ')}${closedSel.map(a => `${a.emoji} ${nm(a)}`).join(', ')}` : '';
     if (skipped.length) t += `${tr('😴 지금 쉬는 중이라 루트에서 뺐어요: ', '😴 Resting now, left out: ')}${skipped.map(a => `${a.emoji} ${nm(a)}`).join(', ')} <span class="hint">${tr('(깨어나면 다시 넣어줄게요)', '(added back when awake)')}</span>`;
     if (hidden.length) t += `${t ? '<br>' : ''}${tr('🙈 지금 안 보여서 뺐어요: ', '🙈 Not visible now, left out: ')}${hidden.map(a => `${a.emoji} ${nm(a)}`).join(', ')} <span class="hint">${tr('(보이면 다시 넣어줄게요)', '(added back when visible)')}</span>`;
     return t;
@@ -1292,7 +1425,7 @@ function plan() {
 
 // 15초마다: 시뮬레이터 새 값 + 실측 혼잡도 덮어쓰기 + 루트 재계산
 async function refresh() {
-  S.sensors = Simulator.snapshot(S.now, S.sensors);
+  S.sensors = Simulator.snapshot(S.now);
   applyLive();
   applyManual();
   S.updatedAtMs = Date.now();
@@ -1327,20 +1460,7 @@ if ('serial' in navigator) navigator.serial.addEventListener('disconnect', () =>
 $('grid').addEventListener('click', e => {
   const card = e.target.closest('.acard'); if (!card) return;
   const id = card.dataset.id;
-  const act = e.target.closest('[data-act]')?.dataset.act;
-  if (act === 'state') {            // 시범용: 활동 중 → 쉬는 중 → 안 보임 → 활동 중
-    const cur = S.sensors[id]?.state;
-    const next = STATE_CYCLE[(STATE_CYCLE.indexOf(cur) + 1) % STATE_CYCLE.length];
-    Manual.state[id] = next; S.sensors[id].state = next;
-    renderGrid(); if (S.planned) plan(); return;
-  }
-  if (act === 'crowd') {            // 시범용: 한산 → 보통 → 혼잡
-    if (S.sensors[id]?.live) { $('err').textContent = tr("실측 중인 혼잡도는 센서 값을 따라가요.", "Live crowd levels follow the sensor."); return; }
-    const lv = crowdLevel(S.sensors[id]?.crowd ?? 0);
-    const next = CROWD_CYCLE[lv % 3];
-    Manual.crowd[id] = next; S.sensors[id].crowd = next;
-    renderGrid(); if (S.planned) plan(); return;
-  }
+  if (S.closed.has(id)) { $('err').textContent = tr(`${nm(A[id])}은(는) 오늘 휴관이에요.`, `${nm(A[id])} is closed today.`); return; }
   // 탭한 순서 = 우선순위. 다시 탭하면 빠지고 뒤 순위가 하나씩 올라감
   if (S.noPref) { S.noPref = false; S.selected.clear(); S.priority = []; }   // '상관없이 모든 구역 보기' 중이면 새로 고르기 시작
   if (S.selected.has(id)) { S.selected.delete(id); S.checked.delete(id); S.priority = S.priority.filter(x => x !== id); }
@@ -1372,7 +1492,7 @@ function showView() {
   let v = (location.hash || '#time').slice(1);
   if (v === 'visit') v = 'time';
   if (!['time', 'zones', 'route'].includes(v)) v = 'time';
-  if (SITE === 'admin') v = 'admin';                    // 관리자 사이트는 관리자 화면만
+  if (SITE === 'admin') v = location.hash === '#monitor' ? 'monitor' : 'admin';   // 관리자 사이트: ① 구역 관리 / ② 실시간 현황
   if (v === 'route' && !S.planned) { location.hash = 'zones'; return; }  // 루트를 짜기 전엔 구역 선택으로
   document.querySelectorAll('.view').forEach(el => { el.hidden = el.dataset.view !== v; });
   if (v === 'route') renderMap();
@@ -1399,7 +1519,7 @@ function setLang(l) {
   applyStatic();
   if (S.updatedAtMs) S.updatedAt = new Date(S.updatedAtMs).toLocaleTimeString(loc());
   buildSensorSelect();
-  renderEndTime(); paintWheel(); renderGrid(); renderLive(); renderServer();
+  renderEndTime(); paintWheel(); renderGrid(); renderLive(); renderServer(); renderAdmin(); renderMonitor();
   if (S.planned) plan(); else renderMap(null);
 }
 document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
@@ -1443,8 +1563,21 @@ renderEndTime();
 renderMap(null);
 refresh();
 setInterval(refresh, 15000);
+if ($('zoneAdmin')) {
+  $('zoneAdmin').addEventListener('click', e => {
+    const b = e.target.closest('[data-crowd]'); if (!b || b.disabled) return;
+    const v = CROWD_SET.find(([k]) => k === b.dataset.crowd)[1];
+    saveManual(b.dataset.z, { crowd: v });
+  });
+  $('zoneAdmin').addEventListener('change', e => {
+    const c = e.target.closest('[data-close]'); if (!c) return;
+    saveManual(c.dataset.close, { closed: c.checked });
+  });
+}
 setInterval(tickLive, 1000);
-if (SITE === 'admin') setInterval(renderEsp, 1000);
+if (SITE === 'admin') setInterval(() => { refreshSimOnly(); renderEsp(); renderMonitor(); renderAdmin(); }, 1000);
+// 관리자 화면: 시뮬레이션 값도 1초마다 다시 계산 (방문자 화면과 같은 값)
+function refreshSimOnly() { const prev = S.sensors; S.sensors = Simulator.snapshot(S.now); for (const k in prev) if (prev[k] && S.sensors[k]) S.sensors[k].live = prev[k].live; applyLive(); applyManual(); }
 (function splash() {
   const sp = $('splash'); if (!sp) return;
   const hide = () => { sp.classList.add('out'); setTimeout(() => sp.remove(), 500); };
