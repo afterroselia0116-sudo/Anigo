@@ -276,6 +276,22 @@ svg.ch .ax{font-size:9px;fill:#8a9087}
 .rtable td,.rtable th{white-space:nowrap}
 .vtip{position:fixed;z-index:50;pointer-events:none;background:#23301f;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;max-width:260px;box-shadow:0 4px 12px rgba(0,0,0,.2)}
 @media (max-width:400px){.kpis{grid-template-columns:repeat(2,1fr)}.hbr{grid-template-columns:96px 1fr 56px}.hm{grid-template-columns:78px repeat(var(--cols),1fr)}}
+.afeed{font-size:11px;color:#8a5a00;background:#fdf0d5;border-radius:6px;padding:1px 6px;margin-top:-2px}
+.zinfo{display:flex;flex-direction:column;gap:6px;overflow-x:auto}
+.zi{display:grid;grid-template-columns:minmax(96px,1.1fr) minmax(100px,1.4fr) 70px 58px 52px;gap:6px;align-items:center;min-width:410px}
+.zih span{font-size:11px;color:var(--muted);font-weight:700}
+.zin{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zi input{font:inherit;font-size:14px;padding:7px 8px;border:1px solid var(--line);border-radius:9px;background:#fff;min-width:0;width:100%}
+.isave{border:0;border-radius:9px;background:var(--deep);color:#fff;font:inherit;font-size:13px;font-weight:700;padding:8px 0;cursor:pointer}
+.privlink{display:block;margin:14px auto 0;background:none;border:0;font:inherit;font-size:12px;color:#8a9087;text-decoration:underline;cursor:pointer}
+.modal{position:fixed;inset:0;z-index:90;background:rgba(20,28,18,.45);display:flex;align-items:flex-end;justify-content:center;padding:16px}
+.modal[hidden]{display:none}
+.mbox{background:#fff;border-radius:22px;max-width:480px;width:100%;max-height:86vh;overflow:auto;padding:22px 20px 16px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.mbox h3{font-size:19px;margin:0 0 12px}
+.mbox ul{margin:0 0 6px;padding-left:18px;font-size:14px;line-height:1.65;color:#3c463a}
+.privtxt p{font-size:14px;line-height:1.6;margin:0 0 8px;color:#3c463a}
+.mbtns{display:flex;gap:10px;margin-top:14px}.mbtns .vgo{flex:1.4;padding:14px;font-size:16px}.mbtns .vback{flex:1;padding:14px;font-size:15px}
+@media (min-width:600px){.modal{align-items:center}}
 .note{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.6}
 .foot{font-size:11px;color:var(--muted);margin-top:16px;line-height:1.7}
 </style>
@@ -331,9 +347,10 @@ svg.ch .ax{font-size:9px;fill:#8a9087}
         <div class="wcol"><div class="wheel" id="wheelM" tabindex="0" role="slider" aria-label="관람 시간 (분)" data-en-aria="Minutes"></div><span class="u" data-en="min">분</span></div>
       </div>
       <div class="vend" id="endTime"></div>
-      <button class="vpref" id="noTime" aria-pressed="false" data-en="∞ No time limit">∞ 시간 제한 없음</button>
+      <button class="vpref" id="noTime" aria-pressed="false" data-en="No time limit">시간 제한 없음</button>
     </div>
     <button class="vgo" id="toZones" data-en="Next →">다음 →</button>
+    <button type="button" class="privlink" id="privOpen" data-en="Privacy &amp; location info">개인정보·위치정보 안내</button>
   </section>
   </div>
 
@@ -424,6 +441,13 @@ svg.ch .ax{font-size:9px;fill:#8a9087}
   </section>
 
   <section class="panel">
+    <h2 data-en="🕒 Zone schedule">🕒 구역별 운영 정보</h2>
+    <p class="hint" style="margin:0 0 10px" data-en="Feeding times are favored in routes, routes warn when animals go inside, and zones close below the minimum temperature. Separate several feeding times with commas.">밥시간은 루트에서 맞춰 가도록 우선하고, 입사 시간이 가까우면 경고하고, 기온이 최저 관람 기온보다 낮으면 그 구역은 비공개로 빠져요. 밥시간이 여러 번이면 쉼표로 나눠 적어요.</p>
+    <div class="zinfo" id="infoAdmin"></div>
+    <div class="usbmsg" id="infoMsg" role="status"></div>
+  </section>
+
+  <section class="panel">
     <h2 data-en="Visit conditions">관람 조건</h2>
     <div class="row">
       <label class="field"><span data-en="Start time">출발 시각</span><input type="time" id="start" min="10:00" max="16:30"></label>
@@ -437,8 +461,8 @@ svg.ch .ax{font-size:9px;fill:#8a9087}
   </section>
 
 
-  <p class="foot" data-en="※ <b>Only the sensor zones’ crowd level (ultrasonic) and animal movement (PIR) are real.</b> Other zones, feeding times, indoor times, temperature limits and walking times are <b>example values</b>.<br>※ Each ESP32 sends its scan to Firebase over Wi-Fi about every 4 s: crowd from 19 scan points (0–4 quiet · 5–10 moderate · 11+ busy), PIR motion → active / no motion → resting. If no value arrives for 1 minute, that zone switches back to demo data.<br>※ USB backup works only in Chrome or Edge on a PC (115200 bps). Close the Arduino IDE Serial Monitor first.">
-    ※ <b>실제 값은 센서 구역의 혼잡도(초음파)와 동물 움직임(PIR)뿐</b>이에요. 다른 구역, 밥시간, 입사 시간, 관람 가능 기온, 걷는 시간은 <b>예시 값</b>이에요.<br>
+  <p class="foot" data-en="※ <b>Only the sensor zones’ crowd level (ultrasonic) and animal movement (PIR) are real.</b> Feeding times, indoor times and temperature limits are what you set above. Other zones’ crowd and walking times are <b>estimates</b> (crowd forecasts use past sensor records once enough are saved).<br>※ Each ESP32 sends its scan to Firebase over Wi-Fi about every 4 s: crowd from 19 scan points (0–4 quiet · 5–10 moderate · 11+ busy), PIR motion → active / no motion → resting. If no value arrives for 1 minute, that zone switches back to demo data.<br>※ USB backup works only in Chrome or Edge on a PC (115200 bps). Close the Arduino IDE Serial Monitor first.">
+    ※ <b>실제 값은 센서 구역의 혼잡도(초음파)와 동물 움직임(PIR)뿐</b>이에요. 밥시간·입사 시간·관람 기온은 위 ‘구역별 운영 정보’에서 정한 값이에요. 다른 구역의 혼잡도와 걷는 시간은 <b>추정값</b>이에요(혼잡 예측은 센서 기록이 쌓이면 지난 기록 기준으로 바뀌어요).<br>
     ※ ESP32는 약 4초마다 스캔 결과를 Wi-Fi로 Firebase에 올려요. 혼잡도는 19칸 중 감지 개수로 정해요(0~4 한산 · 5~10 보통 · 11~ 혼잡). PIR에 움직임이 있으면 활동 중, 없으면 쉬는 중이에요. 1분 넘게 값이 안 오면 그 구역은 시범 데이터로 돌아가요.<br>
     ※ 예비용 USB 연결은 PC의 크롬이나 엣지에서만 돼요(115200bps). 아두이노 IDE의 시리얼 모니터는 꼭 닫아 주세요.
   </p>
@@ -519,6 +543,33 @@ svg.ch .ax{font-size:9px;fill:#8a9087}
   </div>
 </div>
 <div class="vtip" id="vtip" role="tooltip" hidden></div>
+<div class="modal" id="geoModal" hidden role="dialog" aria-modal="true" aria-labelledby="geoTitle">
+  <div class="mbox">
+    <h3 id="geoTitle" data-en="📍 Use your location?">📍 내 위치를 사용할까요?</h3>
+    <ul data-en="<li><b>What it’s for:</b> starting your route where you are, and telling when you reach a zone.</li><li><b>What is saved:</b> only how long you stayed near each zone (minutes), with no name. Your exact coordinates are <b>not</b> saved.</li><li>Location is used only while the GPS button is on. Tap it again to stop anytime.</li>">
+      <li><b>쓰는 곳:</b> 지금 위치에서 출발하는 루트를 짜고, 구역에 도착했는지 확인해요.</li>
+      <li><b>저장하는 것:</b> 각 구역 근처에 머문 시간(분)만 이름 없이 저장해요. 정확한 위치 좌표는 <b>저장하지 않아요.</b></li>
+      <li>GPS 버튼이 켜져 있을 때만 위치를 써요. 다시 누르면 언제든 꺼져요.</li>
+    </ul>
+    <div class="mbtns"><button type="button" class="vback" id="geoNo" data-en="Not now">나중에</button><button type="button" class="vgo" id="geoYes" data-en="Agree &amp; turn on GPS">동의하고 GPS 켜기</button></div>
+    <button type="button" class="privlink" data-priv="1" data-en="Read the full privacy notice">개인정보·위치정보 안내 전체 보기</button>
+  </div>
+</div>
+<div class="modal" id="privModal" hidden role="dialog" aria-modal="true" aria-labelledby="privTitle">
+  <div class="mbox">
+    <h3 id="privTitle" data-en="Privacy &amp; location info">개인정보·위치정보 안내</h3>
+    <div class="privtxt" data-en="<p>ANIGO saves usage statistics <b>without names or contact details</b> to ease crowding and improve the zoo.</p><p><b>What is saved</b></p><ul><li>A random device number (to tell visits apart)</li><li>When you opened the site and how long you used it</li><li>Zones you picked and their order, the suggested route, zones you checked as visited</li><li>Only if you turn on GPS: minutes spent near each zone</li><li>Which entrance QR you scanned</li></ul><p><b>Not saved</b>: names, phone numbers, emails, exact location coordinates.</p><p><b>Purpose</b>: crowd forecasts, route quality, zoo operation statistics.</p><p><b>Kept for</b>: the pilot operation period.</p><p>You can use routes without turning on GPS.</p>">
+      <p>ANIGO는 혼잡을 줄이고 동물원 운영을 개선하기 위해 <b>이름·연락처 없이</b> 이용 통계를 저장해요.</p>
+      <p><b>저장하는 것</b></p>
+      <ul><li>기기를 구분하는 무작위 번호</li><li>사이트를 연 시각과 이용 시간</li><li>고른 구역과 순서, 추천된 루트, 다녀옴으로 체크한 구역</li><li>GPS를 켠 경우에만: 각 구역 근처에 머문 시간(분)</li><li>어느 입구 QR로 들어왔는지</li></ul>
+      <p><b>저장하지 않는 것</b>: 이름, 전화번호, 이메일, 정확한 위치 좌표</p>
+      <p><b>쓰는 곳</b>: 혼잡 예측, 루트 개선, 동물원 운영 통계</p>
+      <p><b>보관 기간</b>: 시범 운영 기간 동안</p>
+      <p>GPS를 켜지 않아도 루트 기능은 그대로 쓸 수 있어요.</p>
+    </div>
+    <div class="mbtns"><button type="button" class="vgo" id="privClose" data-en="Close">닫기</button></div>
+  </div>
+</div>
 
 <script>
 /* 이 파일이 방문자용(index.html)인지 관리자용(admin.html)인지 — 빌드할 때 정해짐 */
@@ -585,6 +636,8 @@ const GRID = { W: 284, H: 346, C: 4,
 // 구역·입구가 길과 만나는 칸 [x, y]
 const ANCH = {"tropical":[79,71],"bird":[151,60],"kid":[64,118],"monkey":[128,133],"beast":[209,118],"herb":[119,181],"sea":[224,275],"gateTop":[180,29],"gateLeft":[49,130]};
 const GATES = ['gateTop', 'gateLeft'];
+// 입구 QR로 들어오면 그 입구에서 출발 (?from=gateTop / gateLeft)
+const FROM_GATE = (() => { try { const f = new URLSearchParams(location.search).get('from'); return GATES.includes(f) ? f : null; } catch (_) { return null; } })();
 const PX_PER_MIN = 245;   // 지도 1m ≈ 4.07px (GPS 좌표로 계산) · 아이와 걷는 속도 분당 약 60m
 const ARRIVE_PX = 110;    // 이 거리 안에 들어오면 도착으로 판단
 const pxDist = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
@@ -651,7 +704,21 @@ function snapCell(p) {
 }
 
 /* ================= 3. 패턴 모델 ================= */
-function baselineCrowd(a, t) { const h = t / 60; return clamp((0.2 + 0.6 * Math.exp(-((h - 14) ** 2) / 3)) * a.pop); }
+// 지난 기록(관리자 사이트가 만든 zoo/profile)이 있으면 '같은 요일 종류·같은 시간'의 실제 평균으로 예측
+function profileCrowd(a, t) {
+  const p = (typeof Remote !== 'undefined' && Remote.profile) ? Remote.profile[a.id] : null; if (!p) return null;
+  const dow = new Date(Date.now() + 9 * 3600e3).getUTCDay(), k = dow === 0 || dow === 6 ? 'we' : 'wk';
+  const arr = p[k], n = p[k + 'N'] || []; if (!arr) return null;
+  const h = t / 60, h0 = Math.floor(h), f = h - h0;
+  const v = i => (i >= 0 && i < 24 && n[i] >= 3 && typeof arr[i] === 'number' ? arr[i] : null);   // 그 시간 기록이 3개 이상일 때만
+  const v0 = v(h0), v1 = v(h0 + 1);
+  if (v0 == null && v1 == null) return null;
+  return v0 == null ? v1 : v1 == null ? v0 : v0 * (1 - f) + v1 * f;
+}
+function baselineCrowd(a, t) {
+  const p = profileCrowd(a, t); if (p != null) return clamp(p);
+  const h = t / 60; return clamp((0.2 + 0.6 * Math.exp(-((h - 14) ** 2) / 3)) * a.pop);   // 기록이 없으면 기본 공식
+}
 function baselineActive(a, t) {
   let p = 0.45;
   if (t < 11.5 * 60) p += 0.15;
@@ -852,7 +919,12 @@ function fbErrText(e) {
 
 async function pullRemote() {
   try {
-    const d = (await fbReq('')) || {};
+    // 기록(stats·history)은 커지니까 받지 않고, 실시간에 필요한 것만
+    const parts = ['live', 'manual', 'config', 'profile', 'info'];
+    const got = await Promise.all(parts.map(k => fbReq('/' + k)));
+    const d = Object.fromEntries(parts.map((k, i) => [k, got[i]]));
+    Remote.profile = d.profile || {};
+    applyInfo(d.info);
     Remote.live = d.live || {};
     applyManualRemote(d.manual);
     for (const [id, v] of Object.entries(Remote.live)) {
@@ -933,6 +1005,53 @@ const CROWD_SET = [['auto', null], ['low', 0.15], ['mid', 0.5], ['high', 0.85]];
 function crowdSrc(a) {
   const s = S.sensors[a.id] || {};
   return Manual.crowd[a.id] != null ? tr('관리자 지정', 'set by admin') : s.live ? tr('센서 실측', 'live sensor') : a.sensor ? tr('센서 신호 없음 → 시뮬레이션', 'no sensor signal → simulated') : tr('시뮬레이션', 'simulated');
+}
+function renderInfoAdmin() {
+  const el = $('infoAdmin'); if (!el || SITE !== 'admin') return;
+  if (el.contains(document.activeElement)) return;          // 입력 중이면 다시 그리지 않음
+  el.innerHTML = `<div class="zi zih"><span>${tr('구역', 'Zone')}</span><span>${tr('밥시간', 'Feeding')}</span><span>${tr('입사 시간', 'Goes inside')}</span><span>${tr('최저 기온', 'Min °C')}</span><span></span></div>` +
+    ANIMALS.map(a => `<div class="zi" data-z="${a.id}">
+      <span class="zin">${a.emoji} ${nm(a)}</span>
+      <input type="text" inputmode="numeric" class="if" value="${a.feeding.join(', ')}" placeholder="${tr('예: 11:00, 15:00', 'e.g. 11:00, 15:00')}" aria-label="${tr(`${nm(a)} 밥시간`, `${nm(a)} feeding times`)}">
+      <input type="text" inputmode="numeric" maxlength="5" class="ii" value="${a.indoor}" placeholder="16:30" aria-label="${tr(`${nm(a)} 입사 시간`, `${nm(a)} goes inside`)}">
+      <input type="number" class="it" value="${a.minTemp}" step="1" aria-label="${tr(`${nm(a)} 최저 관람 기온`, `${nm(a)} minimum temperature`)}">
+      <button type="button" class="isave">${tr('저장', 'Save')}</button></div>`).join('');
+}
+async function saveInfo(row) {
+  const id = row.dataset.z, feedRaw = row.querySelector('.if').value, indoor = row.querySelector('.ii').value.trim().padStart(5, '0'), minTemp = Number(row.querySelector('.it').value);
+  const feeds = feedRaw.split(/[,\s]+/).map(v => v.trim()).filter(Boolean);
+  const bad = feeds.filter(v => !HHMM.test(v));
+  if (bad.length) { $('infoMsg').textContent = tr(`⚠ 밥시간은 11:00처럼 적어 주세요: ${bad.join(', ')}`, `⚠ Write feeding times like 11:00: ${bad.join(', ')}`); return; }
+  if (!HHMM.test(indoor)) { $('infoMsg').textContent = tr('⚠ 입사 시간을 확인해 주세요.', '⚠ Check the indoor time.'); return; }
+  if (!Number.isFinite(minTemp)) { $('infoMsg').textContent = tr('⚠ 최저 기온은 숫자로 적어 주세요.', '⚠ Enter the minimum temperature as a number.'); return; }
+  const body = { feeding: feeds.map(v => v.padStart(5, '0')).join(','), indoor, minTemp };
+  try {
+    await fbReq(`/info/${id}`, 'PUT', body);
+    const all = JSON.parse(Remote.infoKey || '{}'); all[id] = body; document.activeElement.blur(); applyInfo(all);
+    $('infoMsg').textContent = tr(`✓ ${nm(A[id])} 저장했어요. 방문자 화면에 바로 반영돼요.`, `✓ Saved ${nm(A[id])}. Visitors see it right away.`);
+  } catch (e) { $('infoMsg').textContent = tr('⚠ 저장하지 못했어요: ', '⚠ Couldn’t save: ') + fbErrText(e); }
+}
+
+// 11. 지난 센서 기록 → 요일 종류(평일/주말) × 시간별 평균 혼잡도 → zoo/profile (방문자 예측에 사용)
+async function buildProfile(hist) {
+  try {
+    hist = hist || await fbGetAll('history');
+    const today = kstDate(), from = dayAdd(today, -56);      // 최근 8주
+    const P = {};
+    for (const [date, zones] of Object.entries(hist)) {
+      if (date < from || date > today) continue;
+      const dow = new Date(date + 'T00:00:00Z').getUTCDay(), k = dow === 0 || dow === 6 ? 'we' : 'wk';
+      for (const [z, recs] of Object.entries(zones || {})) {
+        const p = P[z] || (P[z] = { wk: Array(24).fill(0), wkN: Array(24).fill(0), we: Array(24).fill(0), weN: Array(24).fill(0) });
+        for (const r of Object.values(recs || {})) { const h = +r.h; if (h >= 0 && h < 24 && typeof r.crowd === 'number') { p[k][h] += r.crowd; p[k + 'N'][h]++; } }
+      }
+    }
+    for (const p of Object.values(P)) for (const k of ['wk', 'we']) p[k] = p[k].map((v, h) => (p[k + 'N'][h] ? Math.round(v / p[k + 'N'][h] * 1000) / 1000 : null));
+    if (!Object.keys(P).length) return;
+    P._updated = { '.sv': 'timestamp' }; P._from = from;
+    await fbReq('/profile', 'PUT', P);
+    Remote.profile = P;
+  } catch (e) { /* 기록이 없거나 서버 문제면 다음에 다시 */ }
 }
 function renderAdmin() {
   const el = $('zoneAdmin'); if (!el || SITE !== 'admin') return;
@@ -1127,6 +1246,22 @@ const stateLabel = st => (LANG === 'en' ? { active: 'Active', sleeping: 'Resting
 const crowdNames = () => LANG === 'en' ? ['', 'Quiet', 'Moderate', 'Busy'] : ['', '한산', '보통', '혼잡'];
 
 function tooCold(a) { return S.temp < a.minTemp; }
+// 관리자가 정한 운영 정보 (zoo/info/<구역>) = { feeding: '11:00,15:00', indoor: '16:30', minTemp: 0 }
+const HHMM = /^([01]?\d|2[0-3]):[0-5]\d$/;
+function applyInfo(info) {
+  info = info || {};
+  const key = JSON.stringify(info); if (key === Remote.infoKey) return; Remote.infoKey = key;
+  for (const a of ANIMALS) {
+    if (!a.def) a.def = { feeding: a.feeding.join(','), indoor: a.indoor, minTemp: a.minTemp };   // 처음 값 = 기본값
+    const x = info[a.id] || a.def;
+    a.feeding = String(x.feeding || '').split(',').map(v => v.trim()).filter(v => HHMM.test(v)).sort();
+    a.feedingMin = a.feeding.map(T);
+    a.indoor = HHMM.test(x.indoor || '') ? x.indoor : a.def.indoor; a.indoorMin = T(a.indoor);
+    a.minTemp = typeof x.minTemp === 'number' ? x.minTemp : a.def.minTemp;
+  }
+  renderGrid(); if (S.planned) plan();
+  if (SITE === 'admin') renderInfoAdmin();
+}
 function crowdLevel(c) { return c < 0.34 ? 1 : c < 0.67 ? 2 : 3; }
 
 function predict(a, t) {
@@ -1147,6 +1282,7 @@ const isHidden  = a => S.sensors[a.id]?.state === 'not_visible';
 // 비용(작을수록 좋은 루트) = 걷기 + 대기 + 관람 + 혼잡도×가중치 − 활동 보너스 − 밥시간 보너스
 function evaluate(order, wc = crowdWeight(), wa = ACTIVE_W) {
   if (S.pos) return evalFrom(order, 'start', wc, wa);
+  if (FROM_GATE) return evalFrom(order, FROM_GATE, wc, wa);
   return GATES.map(g => evalFrom(order, g, wc, wa)).reduce((x, y) => (y.cost < x.cost ? y : x));
 }
 function evalFrom(order, start, wc, wa) {
@@ -1203,7 +1339,7 @@ function renderGrid() {
     return `<button class="acard ${sel ? 'sel' : ''} ${S.closed.has(a.id) ? 'closedz' : ''} ${cold ? 'blocked' : ''} ${S.visited.has(a.id) ? 'done' : ''}" data-id="${a.id}" aria-pressed="${sel}"
         aria-label="${nm(a)}${sel && !S.noPref ? ` ${tr(`${rank}순위`, `priority ${rank}`)}` : ''}">
       ${sel && !S.noPref ? `<span class="rank">${rank}</span>` : ''}
-      <span class="av">${a.emoji}</span><span class="anm">${nm(a)}</span><span class="azn">${zn(a.zone)}</span>
+      <span class="av">${a.emoji}</span><span class="anm">${nm(a)}</span><span class="azn">${zn(a.zone)}</span>${a.feeding.length ? `<span class="afeed">🍖 ${a.feeding.join(' · ')}</span>` : ''}
       ${S.closed.has(a.id) ? `<span class="badge b-not_visible">${tr('오늘 휴관', 'Closed today')}</span>` : ''}
       <span class="crowdrow"><span class="crowd l${crowdLevel(s.crowd)}"><i></i><i></i><i></i></span>${tr('혼잡도', 'Crowd')} · ${crowdNames()[crowdLevel(s.crowd)]}</span></button>`;
   }).join('');
@@ -1378,6 +1514,12 @@ $('map').addEventListener('wheel', e => {
   zoomAt(e.deltaY < 0 ? 1.2 : 1 / 1.2, cx, cy);
 }, { passive: false });
 $('gpsBtn').addEventListener('click', startGPS);
+$('geoYes').addEventListener('click', () => { try { localStorage.setItem('anigo-geo-ok', '1'); } catch (_) {} closeModal('geoModal'); startGPS(); });
+$('geoNo').addEventListener('click', () => { closeModal('geoModal'); geoMsg(tr('📍 GPS 없이도 루트는 그대로 쓸 수 있어요. 지도를 누르면 그 자리에서 출발해요.', '📍 Routes work without GPS. Tap the map to start from there.')); });
+document.querySelectorAll('[data-priv], #privOpen').forEach(b => b.addEventListener('click', () => { closeModal('geoModal'); openModal('privModal'); }));
+$('privClose').addEventListener('click', () => closeModal('privModal'));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal('geoModal'); closeModal('privModal'); } });
+document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m) m.hidden = true; }));
 $('zoomIn').addEventListener('click', () => zoomAt(1.5, MV.x + MV.w / 2, MV.y + MV.h / 2));
 $('zoomOut').addEventListener('click', () => zoomAt(1 / 1.5, MV.x + MV.w / 2, MV.y + MV.h / 2));
 $('zoomReset').addEventListener('click', () => { MV.x = 0; MV.y = 0; MV.w = MAP_W; applyView(); });
@@ -1407,7 +1549,11 @@ function stopGPS(msg) {
   $('gpsBtn').setAttribute('aria-pressed', 'false'); $('gpsBtn').classList.remove('wait');
   if (msg) geoMsg(msg);
 }
+function geoConsented() { try { return localStorage.getItem('anigo-geo-ok') === '1'; } catch (_) { return false; } }
+function openModal(id) { const m = $(id); m.hidden = false; m.querySelector('button, a').focus(); }
+function closeModal(id) { $(id).hidden = true; }
 function startGPS() {
+  if (gpsWatch === null && !geoConsented()) { openModal('geoModal'); return; }   // 처음엔 안내·동의 먼저
   if (gpsWatch !== null) {                                  // 다시 누르면 끄기
     stopGPS(tr('📍 GPS를 껐어요. 지도를 누르거나 입구에서 출발해요.', '📍 GPS off. Tap the map or start at an entrance.'));
     S.pos = null; updateStart(); if (S.planned) plan(); else renderMap(null); return;
@@ -1557,8 +1703,9 @@ function plan() {
     const CL = crowdNames();
     const cl = crowdLevel(s.crowd), nl = crowdLevel(nowCrowd);
     const cls = cl === 3 ? 'bad' : cl === 1 ? 'good' : '';
-    chips.push(nl === cl ? `<span class="chip ${cls}">👥 ${CL[cl]}</span>`
-      : `<span class="chip ${cls}">${tr(`👥 지금 ${CL[nl]} → 도착 때 ${CL[cl]} 예상`, `👥 ${CL[nl]} now → ${CL[cl]} when you arrive`)}</span>`);
+    const past = profileCrowd(s.a, s.arrive) != null ? tr(' · 📊 지난 기록 기준', ' · 📊 from past records') : '';
+    chips.push(nl === cl ? `<span class="chip ${cls}">👥 ${CL[cl]}${past}</span>`
+      : `<span class="chip ${cls}">${tr(`👥 지금 ${CL[nl]} → 도착 때 ${CL[cl]} 예상`, `👥 ${CL[nl]} now → ${CL[cl]} when you arrive`)}${past}</span>`);
     if (s.live) chips.push(`<span class="chip live">${tr(`📡 지금 혼잡도 ${Math.round(S.sensors[s.a.id].crowd * 100)}% 실측 반영`, `📡 Live crowd ${Math.round(S.sensors[s.a.id].crowd * 100)}% used`)}</span>`);
     if (s.late) chips.push(`<span class="chip bad">${tr(`⚠ 입사(${s.a.indoor}) 전 관람이 빠듯해요`, `⚠ Tight before animals go inside (${s.a.indoor})`)}</span>`);
     const chk = S.checked.has(s.a.id);
@@ -1758,7 +1905,7 @@ function logInit() {
   try { dev = localStorage.getItem('anigo-dev'); if (!dev) { dev = Math.random().toString(36).slice(2, 10); localStorage.setItem('anigo-dev', dev); } } catch (_) {}
   LOG.sid = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   LOG.date = kstDate(); LOG.dev = dev;
-  logPatch({ start: { '.sv': 'timestamp' }, last: { '.sv': 'timestamp' }, dev, lang: LANG });
+  logPatch({ start: { '.sv': 'timestamp' }, last: { '.sv': 'timestamp' }, dev, lang: LANG, src: FROM_GATE ? 'qr-' + FROM_GATE : 'link' });
   setInterval(logBeat, 30000);
 }
 function logBeat() {                                  // 30초마다: 아직 보고 있음 + GPS 구역 체류
@@ -1801,7 +1948,7 @@ async function fbGetAll(node) {
 }
 async function recLoad() {
   REC.loading = true; REC.err = ''; renderRecords();
-  try { [REC.raw, REC.hist] = await Promise.all([fbGetAll('stats'), fbGetAll('history')]); }
+  try { [REC.raw, REC.hist] = await Promise.all([fbGetAll('stats'), fbGetAll('history')]); buildProfile(REC.hist); }
   catch (e) { REC.raw = REC.raw || {}; REC.hist = REC.hist || {}; REC.err = fbErrText(e); }
   REC.aggCache = {}; REC.loading = false; renderRecords();
 }
@@ -2081,6 +2228,11 @@ function recInit() {
 
 recInit();
 logInit();
+if (SITE === 'admin') {
+  renderInfoAdmin();
+  $('infoAdmin').addEventListener('click', e => { const b = e.target.closest('.isave'); if (b) saveInfo(b.closest('.zi')); });
+  setTimeout(() => buildProfile(), 3000);                  // 지난 기록으로 혼잡 예측 갱신
+}
 setInterval(tickLive, 1000);
 if (SITE === 'admin') setInterval(() => { refreshSimOnly(); renderEsp(); renderMonitor(); renderAdmin(); }, 1000);
 // 관리자 화면: 시뮬레이션 값도 1초마다 다시 계산 (방문자 화면과 같은 값)
