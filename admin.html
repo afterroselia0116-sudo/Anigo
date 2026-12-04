@@ -231,6 +231,52 @@ svg.map{width:100%;height:auto;display:block;margin-top:12px;background:#eef3e6;
 .mbar{display:block;width:64px;height:5px;border-radius:3px;background:#e8eae5;margin-top:4px;overflow:hidden}
 .mbar i{display:block;height:100%}
 .acard.closedz{opacity:.55;background:#f6f6f4;border-style:dashed}
+.rechead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.rechead h2{margin:0}
+.recbtns{display:flex;align-items:center;gap:10px}
+.demo{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer}
+.recmsg{font-size:12px;margin:8px 0 0;min-height:0}
+.demo-tag{display:inline-block;background:#fdf0d5;color:#8a5a00;border-radius:8px;padding:5px 9px;font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.kp{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:9px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.kp span{font-size:11px;color:var(--muted)}.kp b{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kp small{font-size:10px;color:#9aa198}
+.rgrid{display:flex;flex-direction:column;gap:12px}
+.rc{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff}
+.rc h4{margin:0 0 8px;font-size:14px}
+.rcn{font-size:11px;color:#9aa198;margin:8px 0 0;line-height:1.5}
+svg.ch{width:100%;height:auto;display:block}
+svg.ch .ax{font-size:9px;fill:#8a9087}
+.nodata{font-size:13px;color:#9aa198;padding:16px 0;text-align:center}
+.nodata.big{border:1px dashed var(--line);border-radius:12px}
+.hb{display:flex;flex-direction:column;gap:6px}
+.hbr{display:grid;grid-template-columns:118px 1fr 64px;align-items:center;gap:8px;font-size:12px}
+.hbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbt{height:10px;background:#f1f2ee;border-radius:5px;overflow:hidden}.hbt i{display:block;height:100%;background:#257de0;border-radius:0 4px 4px 0}
+.hbv{text-align:right;font-weight:700}.hbv small{display:block;font-weight:400;color:#9aa198;font-size:10px}
+.hm{display:grid;grid-template-columns:96px repeat(var(--cols),1fr);gap:2px;font-size:10px;align-items:center}
+.hmc{text-align:center;color:#8a9087;font-size:9px}
+.hml{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;padding-right:4px}
+.hmx{height:16px;border-radius:3px}
+.hmleg{display:flex;align-items:center;gap:3px;font-size:10px;color:#8a9087;margin-top:8px;flex-wrap:wrap}
+.hmleg i{width:14px;height:8px;border-radius:2px;display:inline-block}.hmleg i.na{background:#f1f2ee;margin-left:8px}
+.calh{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.calh b{flex:1;text-align:center;font-size:15px}
+.calh button{border:1px solid var(--line);background:#fff;border-radius:10px;min-width:36px;height:34px;font:inherit;font-size:18px;cursor:pointer}
+.calh .calt{font-size:12px;font-weight:700;padding:0 10px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cw{text-align:center;font-size:11px;color:#8a9087;padding:4px 0}
+.cd{position:relative;aspect-ratio:1/1;border:1px solid #ecece8;border-radius:10px;background:#fff;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0}
+.cd b{font-size:13px;font-weight:500}
+.cd i{width:7px;height:7px;border-radius:50%}
+.cd.td b{font-weight:800;color:#1e6bff}
+.cd.sel{background:var(--deep);border-color:var(--deep)}.cd.sel b{color:#fff}
+.cd:disabled{opacity:.35;cursor:default}
+.ptabs{margin:0 0 12px}
+.rtt{font-size:13px;margin:16px 0 6px}
+.rtable{min-width:520px}
+.rtable td,.rtable th{white-space:nowrap}
+.vtip{position:fixed;z-index:50;pointer-events:none;background:#23301f;color:#fff;font-size:12px;padding:6px 9px;border-radius:8px;max-width:260px;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+@media (max-width:400px){.kpis{grid-template-columns:repeat(2,1fr)}.hbr{grid-template-columns:96px 1fr 56px}.hm{grid-template-columns:78px repeat(var(--cols),1fr)}}
 .note{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.6}
 .foot{font-size:11px;color:var(--muted);margin-top:16px;line-height:1.7}
 </style>
@@ -357,6 +403,7 @@ svg.map{width:100%;height:auto;display:block;margin-top:12px;background:#eef3e6;
     <nav class="atabs" aria-label="관리자 메뉴" data-en-aria="Admin menu">
       <a href="#manage" class="on" data-en="① Zone management">① 구역 관리</a>
       <a href="#monitor" class="" data-en="② Live status">② 실시간 현황</a>
+      <a href="#records" class="" data-en="③ Records">③ 기록·분석</a>
     </nav>
     <div class="eyebrow" data-en="ADMIN · 1">관리자 · 1</div>
     <h2 class="vtitle" data-en="Zone management">구역 관리</h2>
@@ -405,6 +452,7 @@ svg.map{width:100%;height:auto;display:block;margin-top:12px;background:#eef3e6;
     <nav class="atabs" aria-label="관리자 메뉴" data-en-aria="Admin menu">
       <a href="#manage" class="" data-en="① Zone management">① 구역 관리</a>
       <a href="#monitor" class="on" data-en="② Live status">② 실시간 현황</a>
+      <a href="#records" class="" data-en="③ Records">③ 기록·분석</a>
     </nav>
     <div class="eyebrow" data-en="ADMIN · 2">관리자 · 2</div>
     <h2 class="vtitle" data-en="Live status">실시간 현황</h2>
@@ -431,7 +479,47 @@ svg.map{width:100%;height:auto;display:block;margin-top:12px;background:#eef3e6;
     <div class="usbmsg" id="usbMsg" role="alert"></div>
   </details>
   </div>
+
+  <!-- ===== 관리자 3 · 기록·분석 ===== -->
+  <div class="view" data-view="records" id="recView" hidden>
+  <section class="visit">
+    <a class="toplink" href="index.html" target="_blank" rel="noopener" data-en="Open visitor site ↗">방문자 사이트 열기 ↗</a>
+    <nav class="atabs" aria-label="관리자 메뉴" data-en-aria="Admin menu">
+      <a href="#manage" class="" data-en="① Zones">① 구역 관리</a>
+      <a href="#monitor" class="" data-en="② Live status">② 실시간 현황</a>
+      <a href="#records" class="on" data-en="③ Records">③ 기록·분석</a>
+    </nav>
+    <div class="eyebrow" data-en="ADMIN · 3">관리자 · 3</div>
+    <h2 class="vtitle" data-en="Records &amp; analysis">기록·분석</h2>
+    <p class="vsub" data-en="Visitors, crowd, preferences, time spent and animal rest times are saved every day. Pick a day in the calendar, or compare periods below.">이용자 수·혼잡도·동물 선호도·체류 시간·동물이 쉬는 시간대가 날마다 쌓여요. 달력에서 날짜를 고르거나, 아래에서 기간별 추이를 볼 수 있어요.</p>
+  </section>
+  <section class="panel">
+    <div class="rechead"><h2 id="recTitle"></h2>
+      <div class="recbtns"><label class="demo"><input type="checkbox" id="recDemo"><span data-en="Example data">예시 데이터로 보기</span></label>
+      <button type="button" class="refbtn" id="recReload" data-en="↻ Reload">↻ 새로 불러오기</button></div></div>
+    <div class="recmsg" id="recMsg"></div>
+    <div class="kpis" id="recKpi"></div>
+    <div class="rgrid" id="recDay"></div>
+  </section>
+  <section class="panel">
+    <h2 data-en="📅 Pick a date">📅 날짜 선택</h2>
+    <div id="recCal"></div>
+  </section>
+  <section class="panel">
+    <h2 data-en="📈 Trends by period">📈 기간별 추이</h2>
+    <p class="hint" style="margin:0 0 10px" data-en="Ends on the date picked above. Day = by hour · Week/Month = by day · Year/All = by month.">위에서 고른 날짜까지의 기간이에요. 하루 = 시간별 · 일주일/한 달 = 날짜별 · 일 년/전체 = 월별.</p>
+    <div class="ptabs seg" id="recTabs" role="group"></div>
+    <div class="rgrid" id="recTrend"></div>
+    <h4 class="rtt" data-en="Table">표로 보기</h4>
+    <div class="mtablewrap"><table class="mtable rtable" id="recTable"></table></div>
+    <div class="rbtns" style="margin-top:12px">
+      <button type="button" class="vback" id="recCsv" data-en="⬇ CSV (Excel)">⬇ 표 CSV (엑셀)</button>
+      <button type="button" class="vback" id="recJson" data-en="⬇ Raw data (JSON)">⬇ 원본 JSON</button>
+    </div>
+  </section>
+  </div>
 </div>
+<div class="vtip" id="vtip" role="tooltip" hidden></div>
 
 <script>
 /* 이 파일이 방문자용(index.html)인지 관리자용(admin.html)인지 — 빌드할 때 정해짐 */
@@ -1364,6 +1452,7 @@ function setPos(p) {
   if (next && pxDist(p, ZONES[next.a.zone]) <= ARRIVE_PX) {
     const zone = next.a.zone;
     S.lastRes.stops.filter(s => s.a.zone === zone).forEach(s => S.visited.add(s.a.id));
+    logVisited(S.lastRes.stops.filter(s => s.a.zone === zone).map(s => s.a.id));
     geoMsg(tr(`✓ ${zn(zone)} 도착! 남은 구역으로 루트를 다시 짰어요.`, `✓ Arrived at ${zn(zone)}! Re-planned the remaining zones.`));
     renderGrid();
   }
@@ -1559,7 +1648,8 @@ function showView() {
   let v = (location.hash || '#time').slice(1);
   if (v === 'visit') v = 'time';
   if (!['time', 'zones', 'route'].includes(v)) v = 'time';
-  if (SITE === 'admin') v = location.hash === '#monitor' ? 'monitor' : 'admin';   // 관리자 사이트: ① 구역 관리 / ② 실시간 현황
+  if (SITE === 'admin') v = location.hash === '#monitor' ? 'monitor' : location.hash === '#records' ? 'records' : 'admin';   // 관리자: ① 구역 관리 / ② 실시간 현황 / ③ 기록·분석
+  if (v === 'records' && !REC.raw && !REC.loading) recLoad();
   if (v === 'route' && !S.planned) { location.hash = 'zones'; return; }  // 루트를 짜기 전엔 구역 선택으로
   document.querySelectorAll('.view').forEach(el => { el.hidden = el.dataset.view !== v; });
   if (v === 'route') renderMap();
@@ -1575,6 +1665,7 @@ $('backTime').addEventListener('click', () => { location.hash = 'time'; });
 $('go').addEventListener('click', () => {
   plan();
   if (!S.planned || $('result').hidden) return;          // 구역 미선택 등 오류면 그대로 머묾
+  logRoute();                                           // 방문 기록: 고른 구역·루트
   if (location.hash === '#route') showView(); else location.hash = 'route';
 });
 $('back').addEventListener('click', () => { location.hash = 'zones'; });
@@ -1586,7 +1677,7 @@ function setLang(l) {
   applyStatic();
   if (S.updatedAtMs) S.updatedAt = new Date(S.updatedAtMs).toLocaleTimeString(loc());
   buildSensorSelect();
-  renderEndTime(); paintWheel(); renderGrid(); renderLive(); renderServer(); renderAdmin(); renderMonitor();
+  renderEndTime(); paintWheel(); renderGrid(); renderLive(); renderServer(); renderAdmin(); renderMonitor(); renderRecords();
   if (S.planned) plan(); else renderMap(null);
 }
 document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
@@ -1610,7 +1701,7 @@ $('map').addEventListener('click', e => {
   setPos({ x: p.x, y: p.y });
 });
 $('replan').addEventListener('click', () => {           // 체크한 곳은 갱신할 때 루트에서 뺌
-  if (S.checked.size) { for (const id of S.checked) S.visited.add(id); S.checked.clear(); renderGrid(); }
+  if (S.checked.size) { logVisited([...S.checked]); for (const id of S.checked) S.visited.add(id); S.checked.clear(); renderGrid(); }
   refresh();
 });
 $('start').addEventListener('change', e => {
@@ -1642,6 +1733,355 @@ if ($('zoneAdmin')) {
     saveManual(c.dataset.close, { closed: c.checked });
   });
 }
+/* =====================================================================
+ * 방문 기록 수집 (방문자 사이트) — 익명
+ *   zoo/stats/<날짜>/sessions/<세션id> = {
+ *     start, last        : 접속 시각, 마지막으로 화면을 보고 있던 시각 (체류 시간 = last - start)
+ *     dev                : 기기 구분용 무작위 id (이름·연락처 같은 개인정보 없음)
+ *     sel                : 고른 구역 (탭한 순서 = 우선순위, 'all' = 상관없음)
+ *     budget, route, routeMin, plans : 관람 시간, 추천 루트, 루트 생성 횟수
+ *     dwell/<구역>       : GPS로 그 구역 근처에 머문 시간(분)
+ *     visited/<구역>     : 다녀옴 체크·도착 시각
+ *   }
+ * 센서 기록 (ESP32): zoo/history/<날짜>/<구역>/<id> = { h, m, crowd, motion(0~1), noise, n }
+ * ===================================================================== */
+const KST = 9 * 3600e3;
+const kstDate = (t = Date.now()) => new Date(t + KST).toISOString().slice(0, 10);
+const kstHour = t => new Date(t + KST).getUTCHours();
+const LOG = { sid: null, date: null, dev: null };
+function logPatch(body) {
+  if (!LOG.sid) return;
+  fbReq(`/stats/${LOG.date}/sessions/${LOG.sid}`, 'PATCH', body).catch(() => {});
+}
+function logInit() {
+  if (SITE !== 'visitor') return;
+  let dev = 'x';
+  try { dev = localStorage.getItem('anigo-dev'); if (!dev) { dev = Math.random().toString(36).slice(2, 10); localStorage.setItem('anigo-dev', dev); } } catch (_) {}
+  LOG.sid = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  LOG.date = kstDate(); LOG.dev = dev;
+  logPatch({ start: { '.sv': 'timestamp' }, last: { '.sv': 'timestamp' }, dev, lang: LANG });
+  setInterval(logBeat, 30000);
+}
+function logBeat() {                                  // 30초마다: 아직 보고 있음 + GPS 구역 체류
+  if (document.hidden) return;
+  const body = { last: { '.sv': 'timestamp' } };
+  if (S.gps && S.pos) {
+    const z = ANIMALS.find(a => pxDist(S.pos, ZONES[a.zone]) <= ARRIVE_PX * 1.4);
+    if (z) body[`dwell/${z.id}`] = { '.sv': { increment: 0.5 } };
+  }
+  logPatch(body);
+}
+function logRoute() {
+  if (!S.lastRes) return;
+  logPatch({ sel: S.noPref ? 'all' : S.priority.join(','), budget: budgetMin(), route: S.lastRes.stops.map(s => s.a.id).join(','),
+    routeMin: Math.round(S.lastRes.end - S.now), planned: { '.sv': 'timestamp' }, plans: { '.sv': { increment: 1 } }, last: { '.sv': 'timestamp' } });
+}
+function logVisited(ids) {
+  const body = {}; ids.forEach(id => { body[`visited/${id}`] = { '.sv': 'timestamp' }; });
+  if (ids.length) logPatch(body);
+}
+
+/* =====================================================================
+ * ③ 기록·분석 (관리자 사이트)
+ * ===================================================================== */
+const REC = { raw: null, hist: null, demo: false, date: kstDate(), month: kstDate().slice(0, 7), period: 'week', aggCache: {}, loading: false, err: '' };
+const REC_HOURS = [9, 10, 11, 12, 13, 14, 15, 16, 17, 18];
+const SEQ = ['#eaf2fd', '#c9ddf8', '#9fc3f2', '#6fa3e9', '#3f80db', '#1f5fbf', '#123f85'];   // 순차(한 가지 색, 연→진)
+const ONE = '#257de0';
+const fmtMin = m => (m == null || isNaN(m) ? '—' : m >= 60 ? tr(`${Math.floor(m / 60)}시간 ${Math.round(m % 60)}분`, `${Math.floor(m / 60)} h ${Math.round(m % 60)} min`) : tr(`${Math.round(m)}분`, `${Math.round(m)} min`));
+const pct = v => (v == null || isNaN(v) ? '—' : `${Math.round(v * 100)}%`);
+function dayAdd(d, n) { const t = Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) + n * 86400e3; return new Date(t).toISOString().slice(0, 10); }
+const seqColor = v => (v == null ? '#f1f2ee' : SEQ[Math.max(0, Math.min(SEQ.length - 1, Math.round(v * (SEQ.length - 1))))]);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+async function fbGetAll(node) {
+  const r = await fetch(`${FB_URL}/zoo/${node}.json`, { cache: 'no-store' });
+  if (r.status === 401 || r.status === 403) throw new Error('permission');
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return (await r.json()) || {};
+}
+async function recLoad() {
+  REC.loading = true; REC.err = ''; renderRecords();
+  try { [REC.raw, REC.hist] = await Promise.all([fbGetAll('stats'), fbGetAll('history')]); }
+  catch (e) { REC.raw = REC.raw || {}; REC.hist = REC.hist || {}; REC.err = fbErrText(e); }
+  REC.aggCache = {}; REC.loading = false; renderRecords();
+}
+
+/* ---- 하루치 집계 (합계와 개수로 저장 → 여러 날을 더하기 쉬움) ---- */
+function emptyAgg(date) {
+  const z = () => Object.fromEntries(ANIMALS.map(a => [a.id, Array(24).fill(0)]));
+  return { date, visitors: 0, devices: new Set(), plans: 0, staySum: 0, stayN: 0, hourly: Array(24).fill(0),
+    pick: {}, first: {}, dwell: {}, cS: z(), cN: z(), iS: z(), iN: z(), nS: z(), nN: z() };
+}
+function realAgg(date) {
+  const A0 = emptyAgg(date), st = (REC.raw || {})[date] || {}, hist = (REC.hist || {})[date] || {};
+  for (const s of Object.values(st.sessions || {})) {
+    A0.visitors++; if (s.dev) A0.devices.add(s.dev);
+    if (typeof s.start === 'number') A0.hourly[kstHour(s.start)]++;
+    if (typeof s.start === 'number' && typeof s.last === 'number' && s.last >= s.start) {
+      const m = (s.last - s.start) / 60000; if (m >= 0.5) { A0.staySum += Math.min(m, 360); A0.stayN++; }
+    }
+    if (s.plans || s.planned) A0.plans += s.plans || 1;
+    if (s.sel && s.sel !== 'all') s.sel.split(',').filter(Boolean).forEach((id, i) => { A0.pick[id] = (A0.pick[id] || 0) + 1; if (!i) A0.first[id] = (A0.first[id] || 0) + 1; });
+    for (const [id, m] of Object.entries(s.dwell || {})) A0.dwell[id] = (A0.dwell[id] || 0) + (+m || 0);
+  }
+  for (const [zone, recs] of Object.entries(hist)) {
+    if (!A0.cS[zone]) continue;
+    for (const r of Object.values(recs || {})) {
+      const h = +r.h; if (!(h >= 0 && h < 24)) continue;
+      if (typeof r.crowd === 'number') { A0.cS[zone][h] += r.crowd; A0.cN[zone][h]++; }
+      if (typeof r.motion === 'number') { A0.iS[zone][h] += 1 - r.motion; A0.iN[zone][h]++; }
+      if (typeof r.noise === 'number') { A0.nS[zone][h] += r.noise; A0.nN[zone][h]++; }
+    }
+  }
+  return A0;
+}
+// 예시 데이터: 서버에 쓰지 않고 화면에서만 만들어 보여 줌
+function demoAgg(date) {
+  const A0 = emptyAgg(date), t = Date.UTC(+date.slice(0, 4), +date.slice(5, 7) - 1, +date.slice(8, 10));
+  if (date > kstDate()) return A0;
+  const dow = new Date(t).getUTCDay(), mon = +date.slice(5, 7);
+  const season = [0.5, 0.55, 0.8, 1.15, 1.3, 1.0, 0.9, 0.95, 1.1, 1.25, 0.95, 0.6][mon - 1];
+  const r = k => hash01(`${date}:${k}`);
+  const total = Math.round((dow === 0 || dow === 6 ? 260 : 120) * season * (0.75 + r('v') * 0.5));
+  A0.visitors = total; for (let i = 0; i < Math.round(total * 0.82); i++) A0.devices.add(i);
+  A0.plans = Math.round(total * (0.7 + r('p') * 0.2));
+  for (const h of REC_HOURS) A0.hourly[h] = Math.round(total * Math.exp(-((h - 13.5) ** 2) / 6) / 4.3 * (0.8 + r('h' + h) * 0.4));
+  A0.stayN = total; A0.staySum = total * (55 + r('s') * 40);
+  const pop = { beast: 1.35, sea: 1.25, monkey: 1.0, kid: 1.1, herb: 0.8, bird: 0.7, tropical: 0.75 };
+  for (const a of ANIMALS) {
+    A0.pick[a.id] = Math.round(total * 0.42 * pop[a.id] * (0.85 + r('k' + a.id) * 0.3));
+    A0.first[a.id] = Math.round(A0.pick[a.id] * 0.32 * pop[a.id]);
+    A0.dwell[a.id] = Math.round(A0.pick[a.id] * 0.4 * (5 + pop[a.id] * 4));
+    for (let h = 0; h < 24; h++) {
+      if (h >= 10 && h <= 17) { A0.cS[a.id][h] = clamp(baselineCrowd(a, h * 60 + 30) * season * (0.8 + r(`c${a.id}${h}`) * 0.4)); A0.cN[a.id][h] = 1;
+        A0.nS[a.id][h] = Math.round(60 + A0.cS[a.id][h] * 420); A0.nN[a.id][h] = 1; }
+      const night = h < 6 || h >= 20, nap = h >= 12 && h < 14;
+      A0.iS[a.id][h] = clamp((night ? 0.85 : nap ? 0.55 : 0.3) + (r(`i${a.id}${h}`) - 0.5) * 0.25); A0.iN[a.id][h] = 1;
+    }
+  }
+  return A0;
+}
+function agg(date) {
+  const k = (REC.demo ? 'd:' : 'r:') + date;
+  return REC.aggCache[k] || (REC.aggCache[k] = REC.demo ? demoAgg(date) : realAgg(date));
+}
+function mergeAgg(list, label) {
+  const M = emptyAgg(label);
+  for (const a of list) {
+    M.visitors += a.visitors; a.devices.forEach(d => M.devices.add(a.date + ':' + d)); M.plans += a.plans; M.staySum += a.staySum; M.stayN += a.stayN;
+    a.hourly.forEach((v, h) => { M.hourly[h] += v; });
+    for (const f of ['pick', 'first', 'dwell']) for (const [k, v] of Object.entries(a[f])) M[f][k] = (M[f][k] || 0) + v;
+    for (const f of ['cS', 'cN', 'iS', 'iN', 'nS', 'nN']) for (const z of Object.keys(M[f])) a[f][z].forEach((v, h) => { M[f][z][h] += v; });
+  }
+  return M;
+}
+const zoneAvg = (S_, N_, z, hours = [...Array(24).keys()]) => { let s = 0, n = 0; hours.forEach(h => { s += S_[z][h]; n += N_[z][h]; }); return n ? s / n : null; };
+const crowdAll = a => { let s = 0, n = 0; ANIMALS.forEach(z => a.cS[z.id].forEach((v, h) => { s += v; n += a.cN[z.id][h]; })); return n ? s / n : null; };
+const hasData = a => a.visitors > 0 || ANIMALS.some(z => a.cN[z.id].some(Boolean) || a.iN[z.id].some(Boolean));
+
+/* ---- 작은 차트들 (SVG/HTML, 마우스를 올리면 값 표시) ---- */
+function vbar(vals, labels, tips, h = 140) {
+  const W = 340, P = { l: 30, r: 6, t: 10, b: 22 }, max = Math.max(1, ...vals), n = vals.length;
+  const bw = (W - P.l - P.r) / n, gy = v => P.t + (h - P.t - P.b) * (1 - v / max);
+  const step = Math.ceil(n / 8);
+  let g = '';
+  [0, 0.5, 1].forEach(f => { const y = gy(max * f); g += `<line x1="${P.l}" x2="${W - P.r}" y1="${y}" y2="${y}" stroke="#ecece8"/><text x="${P.l - 4}" y="${y + 3}" text-anchor="end" class="ax">${Math.round(max * f)}</text>`; });
+  vals.forEach((v, i) => {
+    const x = P.l + i * bw + bw * 0.15, w = Math.max(2, bw * 0.7), y = gy(v), hh = h - P.b - y;
+    g += `<rect x="${x}" y="${P.t}" width="${bw * 0.9}" height="${h - P.t - P.b}" fill="transparent" data-tip="${esc(tips[i])}"/>`;
+    if (v > 0) g += `<path d="M${x},${h - P.b} V${y + Math.min(4, hh)} q0,-4 4,-4 H${x + w - 4} q4,0 4,4 V${h - P.b} Z" fill="${ONE}" pointer-events="none"/>`;
+    if (i % step === 0) g += `<text x="${x + w / 2}" y="${h - 6}" text-anchor="middle" class="ax">${labels[i]}</text>`;
+  });
+  return `<svg class="ch" viewBox="0 0 ${W} ${h}" role="img">${g}</svg>`;
+}
+function vline(vals, labels, tips, fmt = v => v, h = 140) {
+  const W = 340, P = { l: 36, r: 8, t: 12, b: 22 }, ok = vals.filter(v => v != null), max = Math.max(1e-9, ...ok) * 1.1, n = vals.length;
+  if (!ok.length) return `<div class="nodata">${tr('기록이 없어요', 'No data')}</div>`;
+  const gx = i => P.l + (n === 1 ? (W - P.l - P.r) / 2 : i * (W - P.l - P.r) / (n - 1)), gy = v => P.t + (h - P.t - P.b) * (1 - v / max);
+  const step = Math.ceil(n / 8);
+  let g = '';
+  [0, 0.5, 1].forEach(f => { const y = gy(max * f); g += `<line x1="${P.l}" x2="${W - P.r}" y1="${y}" y2="${y}" stroke="#ecece8"/><text x="${P.l - 4}" y="${y + 3}" text-anchor="end" class="ax">${fmt(max * f)}</text>`; });
+  let d = '', pen = false;
+  vals.forEach((v, i) => { if (v == null) { pen = false; return; } d += `${pen ? 'L' : 'M'}${gx(i).toFixed(1)},${gy(v).toFixed(1)} `; pen = true; });
+  g += `<path d="${d}" fill="none" stroke="${ONE}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  vals.forEach((v, i) => {
+    if (v != null && n <= 40) g += `<circle cx="${gx(i)}" cy="${gy(v)}" r="3" fill="${ONE}" stroke="#fff" stroke-width="1.5" pointer-events="none"/>`;
+    g += `<rect x="${gx(i) - (W - P.l - P.r) / Math.max(1, n) / 2}" y="${P.t}" width="${(W - P.l - P.r) / Math.max(1, n)}" height="${h - P.t - P.b}" fill="transparent" data-tip="${esc(tips[i])}"/>`;
+    if (i % step === 0) g += `<text x="${gx(i)}" y="${h - 6}" text-anchor="middle" class="ax">${labels[i]}</text>`;
+  });
+  return `<svg class="ch" viewBox="0 0 ${W} ${h}" role="img">${g}</svg>`;
+}
+function hbars(items, fmt = v => v) {
+  const max = Math.max(1, ...items.map(i => i.value));
+  return `<div class="hb">${items.map(i => `<div class="hbr" data-tip="${esc(i.tip || `${i.label}: ${fmt(i.value)}`)}">
+    <span class="hbl">${i.label}</span><span class="hbt"><i style="width:${(i.value / max * 100).toFixed(1)}%"></i></span><span class="hbv">${fmt(i.value)}${i.sub ? `<small>${i.sub}</small>` : ''}</span></div>`).join('')}</div>`;
+}
+function heat(rows, cols, fmt) {    // rows: [{label, vals:[0~1|null], tips:[]}]
+  return `<div class="hm" style="--cols:${cols.length}"><span></span>${cols.map((c, i) => `<span class="hmc">${i % Math.ceil(cols.length / 12) === 0 ? c : ''}</span>`).join('')}
+    ${rows.map(r => `<span class="hml">${r.label}</span>${r.vals.map((v, i) => `<span class="hmx" style="background:${seqColor(v)}" data-tip="${esc(r.tips[i])}"></span>`).join('')}`).join('')}</div>
+    <div class="hmleg"><span>${fmt(0)}</span>${SEQ.map(c => `<i style="background:${c}"></i>`).join('')}<span>${fmt(1)}</span><i class="na"></i><span>${tr('기록 없음', 'No data')}</span></div>`;
+}
+
+/* ---- 화면 ---- */
+const DOW = () => (LANG === 'en' ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] : ['일', '월', '화', '수', '목', '금', '토']);
+function dateLabel(d) { const w = DOW()[new Date(d + 'T00:00:00Z').getUTCDay()]; return LANG === 'en' ? `${d} (${w})` : `${+d.slice(5, 7)}월 ${+d.slice(8, 10)}일 (${w})`; }
+function card(title, body, note = '') { return `<div class="rc"><h4>${title}</h4>${body}${note ? `<p class="rcn">${note}</p>` : ''}</div>`; }
+function zoneRows(a, kind, hours) {        // kind: 'c' 혼잡도 / 'i' 비활동
+  const S_ = a[kind + 'S'], N_ = a[kind + 'N'];
+  return ANIMALS.map(z => ({
+    label: `${z.emoji} ${nm(z)}`,
+    vals: hours.map(h => (N_[z.id][h] ? S_[z.id][h] / N_[z.id][h] : null)),
+    tips: hours.map(h => `${nm(z)} · ${h}${tr('시', ':00')} · ${N_[z.id][h] ? pct(S_[z.id][h] / N_[z.id][h]) : tr('기록 없음', 'no data')}`),
+  }));
+}
+function renderDay() {
+  const a = agg(REC.date);
+  $('recTitle').textContent = tr(`${dateLabel(REC.date)} 기록`, `Record · ${dateLabel(REC.date)}`);
+  const stay = a.stayN ? a.staySum / a.stayN : null;
+  const peakH = a.hourly.some(Boolean) ? a.hourly.indexOf(Math.max(...a.hourly)) : null;
+  const top = Object.entries(a.pick).sort((x, y) => y[1] - x[1])[0];
+  const inact = (() => { let s = 0, n = 0; ANIMALS.forEach(z => REC_HOURS.forEach(h => { s += a.iS[z.id][h]; n += a.iN[z.id][h]; })); return n ? s / n : null; })();
+  $('recKpi').innerHTML = [
+    [tr('이용자 수', 'Visitors'), a.visitors.toLocaleString(), tr(`기기 ${a.devices.size}대`, `${a.devices.size} devices`)],
+    [tr('평균 체류 시간', 'Avg. stay'), fmtMin(stay), tr('사이트를 보고 있던 시간', 'time on site')],
+    [tr('루트 생성', 'Routes planned'), a.plans.toLocaleString(), ''],
+    [tr('가장 붐빈 시간', 'Busiest hour'), peakH == null ? '—' : tr(`${peakH}시`, `${peakH}:00`), peakH == null ? '' : tr(`${a.hourly[peakH]}명 접속`, `${a.hourly[peakH]} visits`)],
+    [tr('인기 1위 구역', 'Top zone'), top ? `${A[top[0]].emoji} ${nm(A[top[0]])}` : '—', top ? tr(`${top[1]}명 선택`, `picked ${top[1]}×`) : ''],
+    [tr('동물 비활동 비율', 'Animals inactive'), pct(inact), tr('운영 시간 PIR 기준', 'PIR, open hours')],
+  ].map(([k, v, s]) => `<div class="kp"><span>${k}</span><b>${v}</b><small>${s}</small></div>`).join('');
+  if (!hasData(a)) { $('recDay').innerHTML = `<div class="nodata big">${tr('이 날은 기록이 없어요. 달력에서 점이 있는 날을 골라 보세요.', 'No records for this day. Pick a day with a dot in the calendar.')}</div>`; return; }
+  const H = REC_HOURS;
+  $('recDay').innerHTML =
+    card(tr('시간대별 이용자 수', 'Visitors by hour'), vbar(H.map(h => a.hourly[h]), H.map(h => `${h}`), H.map(h => tr(`${h}시 · ${a.hourly[h]}명`, `${h}:00 · ${a.hourly[h]}`)))) +
+    card(tr('구역별 혼잡도 (시간대별)', 'Crowd by zone and hour'), heat(zoneRows(a, 'c', H), H.map(h => `${h}`), v => (v ? tr('혼잡', 'Busy') : tr('한산', 'Quiet'))),
+      tr('ESP32 센서 기록. 시뮬레이션 구역은 실제 기록이 없어서 비어 있어요.', 'ESP32 sensor records. Simulated zones have no real records.')) +
+    card(tr('동물 선호도 (방문자가 고른 구역)', 'Animal preference (zones picked)'), hbars(ANIMALS.map(z => ({ label: `${z.emoji} ${nm(z)}`, value: a.pick[z.id] || 0, sub: a.first[z.id] ? tr(` · 1순위 ${a.first[z.id]}`, ` · #1 ×${a.first[z.id]}`) : '' })).sort((x, y) => y.value - x.value), v => tr(`${v}명`, `${v}`)),
+      tr('‘상관없이 모든 구역 보기’를 고른 방문자는 빠져요.', 'Visitors who chose “all zones” are not counted.')) +
+    card(tr('구역별 체류 시간 (GPS)', 'Time spent per zone (GPS)'), hbars(ANIMALS.map(z => ({ label: `${z.emoji} ${nm(z)}`, value: Math.round(a.dwell[z.id] || 0) })).sort((x, y) => y.value - x.value), v => fmtMin(v)),
+      tr('GPS를 켠 방문자가 그 구역 근처(약 40m)에 머문 시간의 합계예요.', 'Total time GPS users spent within ~40 m of each zone.')) +
+    card(tr('동물이 활동하지 않은 시간대 (PIR)', 'When animals were inactive (PIR)'), heat(zoneRows(a, 'i', [...Array(24).keys()]), [...Array(24).keys()].map(h => `${h}`), v => (v ? tr('비활동', 'Inactive') : tr('활동', 'Active'))),
+      tr('진할수록 그 시간에 PIR이 움직임을 못 잡은 비율이 높아요 (쉬거나 자는 시간). 0~23시 전체.', 'Darker = PIR saw no motion more often (resting/sleeping). All 24 hours.'));
+}
+function renderCal() {
+  const [y, m] = REC.month.split('-').map(Number);
+  const first = new Date(Date.UTC(y, m - 1, 1)).getUTCDay(), days = new Date(Date.UTC(y, m, 0)).getUTCDate(), today = kstDate();
+  const vis = []; for (let d = 1; d <= days; d++) { const ds = `${REC.month}-${String(d).padStart(2, '0')}`; vis.push(agg(ds)); }
+  const max = Math.max(1, ...vis.map(a => a.visitors));
+  let cells = DOW().map(w => `<span class="cw">${w}</span>`).join('') + '<span></span>'.repeat(first);
+  vis.forEach((a, i) => {
+    const ds = a.date, has = hasData(a), sel = ds === REC.date, fut = ds > today;
+    cells += `<button type="button" class="cd ${sel ? 'sel' : ''} ${ds === today ? 'td' : ''}" data-d="${ds}" ${fut ? 'disabled' : ''} aria-pressed="${sel}"
+      aria-label="${dateLabel(ds)}${has ? tr(` · 이용자 ${a.visitors}명`, ` · ${a.visitors} visitors`) : ''}" data-tip="${esc(dateLabel(ds) + (has ? tr(` · 이용자 ${a.visitors}명`, ` · ${a.visitors} visitors`) : tr(' · 기록 없음', ' · no records')))}">
+      <b>${i + 1}</b>${has ? `<i style="background:${a.visitors ? seqColor(0.25 + 0.75 * a.visitors / max) : '#9aa198'}"></i>` : ''}</button>`;
+  });
+  $('recCal').innerHTML = `<div class="calh"><button type="button" data-m="-1" aria-label="${tr('이전 달', 'Previous month')}">‹</button>
+    <b>${LANG === 'en' ? `${y}-${String(m).padStart(2, '0')}` : `${y}년 ${m}월`}</b>
+    <button type="button" data-m="1" aria-label="${tr('다음 달', 'Next month')}">›</button><button type="button" class="calt" data-today="1">${tr('오늘', 'Today')}</button></div>
+    <div class="cal">${cells}</div><p class="rcn">${tr('점 = 기록이 있는 날 (진할수록 이용자가 많아요)', 'Dot = day with records (darker = more visitors)')}</p>`;
+}
+const PERIODS = () => [['day', tr('하루', 'Day')], ['week', tr('일주일', 'Week')], ['month', tr('한 달', 'Month')], ['year', tr('일 년', 'Year')], ['all', tr('전체', 'All')]];
+function buckets() {         // [{label, dates[]}] — 선택한 날짜를 끝으로
+  const end = REC.date, p = REC.period;
+  if (p === 'day') return null;
+  if (p === 'week' || p === 'month') { const n = p === 'week' ? 7 : 30; return [...Array(n).keys()].map(i => { const d = dayAdd(end, i - n + 1); return { label: `${+d.slice(5, 7)}/${+d.slice(8, 10)}`, full: d, dates: [d] }; }); }
+  let startMonth;
+  if (p === 'year') { const d = new Date(Date.UTC(+end.slice(0, 4), +end.slice(5, 7) - 12, 1)); startMonth = d.toISOString().slice(0, 7); }
+  else {
+    const keys = REC.demo ? [dayAdd(end, -364)] : [...Object.keys(REC.raw || {}), ...Object.keys(REC.hist || {})].sort();
+    startMonth = (keys[0] || end).slice(0, 7);
+  }
+  const out = []; let [y, m] = startMonth.split('-').map(Number);
+  const [ey, em] = end.slice(0, 7).split('-').map(Number);
+  while (y < ey || (y === ey && m <= em)) {
+    const ms = `${y}-${String(m).padStart(2, '0')}`, days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    out.push({ label: LANG === 'en' ? ms.slice(2).replace('-', '/') : `${String(y).slice(2)}.${m}`, full: ms, dates: [...Array(days).keys()].map(d => `${ms}-${String(d + 1).padStart(2, '0')}`).filter(d => d <= end) });
+    m++; if (m > 12) { m = 1; y++; }
+  }
+  return out;
+}
+function renderTrend() {
+  $('recTabs').innerHTML = PERIODS().map(([k, l]) => `<button type="button" data-p="${k}" aria-pressed="${REC.period === k}">${l}</button>`).join('');
+  const B = buckets(), rows = [];
+  let html = '';
+  if (!B) {            // 하루: 시간대별
+    const a = agg(REC.date), H = REC_HOURS;
+    const cr = H.map(h => { let s = 0, n = 0; ANIMALS.forEach(z => { s += a.cS[z.id][h]; n += a.cN[z.id][h]; }); return n ? s / n : null; });
+    html = card(tr('시간대별 이용자 수', 'Visitors by hour'), vbar(H.map(h => a.hourly[h]), H.map(String), H.map(h => tr(`${h}시 · ${a.hourly[h]}명`, `${h}:00 · ${a.hourly[h]}`)))) +
+      card(tr('시간대별 평균 혼잡도 (센서 구역 평균)', 'Avg. crowd by hour (sensor zones)'), vline(cr, H.map(String), H.map((h, i) => `${h}${tr('시', ':00')} · ${pct(cr[i])}`), v => pct(v)));
+    H.forEach((h, i) => rows.push([`${REC.date} ${h}:00`, a.hourly[h], '', '', '', cr[i] == null ? '' : Math.round(cr[i] * 100), '']));
+  } else {
+    const ags = B.map(b => mergeAgg(b.dates.map(agg), b.full));
+    const visitors = ags.map(a => a.visitors), stay = ags.map(a => (a.stayN ? a.staySum / a.stayN : null)), crowd = ags.map(crowdAll);
+    const tot = mergeAgg(ags, 'total');
+    html = card(tr('이용자 수', 'Visitors'), vbar(visitors, B.map(b => b.label), B.map((b, i) => tr(`${b.full} · ${visitors[i]}명`, `${b.full} · ${visitors[i]}`))),
+        tr(`합계 ${tot.visitors.toLocaleString()}명 · 하루 평균 ${Math.round(tot.visitors / Math.max(1, B.reduce((s, b) => s + b.dates.length, 0)))}명`, `Total ${tot.visitors.toLocaleString()} · ${Math.round(tot.visitors / Math.max(1, B.reduce((s, b) => s + b.dates.length, 0)))}/day`)) +
+      card(tr('평균 체류 시간', 'Avg. stay'), vline(stay, B.map(b => b.label), B.map((b, i) => `${b.full} · ${fmtMin(stay[i])}`), v => Math.round(v) + tr('분', 'm'))) +
+      card(tr('구역별 평균 혼잡도', 'Avg. crowd by zone'), heat(ANIMALS.map(z => ({ label: `${z.emoji} ${nm(z)}`,
+          vals: ags.map(a => zoneAvg(a.cS, a.cN, z.id)), tips: ags.map((a, i) => `${nm(z)} · ${B[i].full} · ${pct(zoneAvg(a.cS, a.cN, z.id))}`) })), B.map(b => b.label), v => (v ? tr('혼잡', 'Busy') : tr('한산', 'Quiet')))) +
+      card(tr('동물 선호도 (기간 합계)', 'Animal preference (period total)'), hbars(ANIMALS.map(z => ({ label: `${z.emoji} ${nm(z)}`, value: tot.pick[z.id] || 0,
+          sub: tot.first[z.id] ? tr(` · 1순위 ${tot.first[z.id]}`, ` · #1 ×${tot.first[z.id]}`) : '' })).sort((x, y) => y.value - x.value), v => v.toLocaleString())) +
+      card(tr('동물 비활동 시간대 (기간 평균, PIR)', 'Animal inactivity by hour (period avg., PIR)'), heat(zoneRows(tot, 'i', [...Array(24).keys()]), [...Array(24).keys()].map(String), v => (v ? tr('비활동', 'Inactive') : tr('활동', 'Active'))));
+    ags.forEach((a, i) => {
+      const top = Object.entries(a.pick).sort((x, y) => y[1] - x[1])[0];
+      rows.push([B[i].full, a.visitors, a.devices.size, a.plans, stay[i] == null ? '' : Math.round(stay[i]), crowd[i] == null ? '' : Math.round(crowd[i] * 100), top ? nm(A[top[0]]) : '']);
+    });
+  }
+  $('recTrend').innerHTML = html;
+  REC.rows = rows;
+  const head = [tr('기간', 'Period'), tr('이용자', 'Visitors'), tr('기기', 'Devices'), tr('루트', 'Routes'), tr('평균 체류(분)', 'Avg stay (min)'), tr('평균 혼잡도(%)', 'Avg crowd (%)'), tr('인기 구역', 'Top zone')];
+  REC.head = head;
+  $('recTable').innerHTML = `<thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.slice().reverse().map(r => `<tr>${r.map(c => `<td>${c === '' ? '—' : c}</td>`).join('')}</tr>`).join('')}</tbody>`;
+}
+function renderRecords() {
+  if (SITE !== 'admin' || !$('recKpi')) return;
+  $('recDemo').checked = REC.demo;
+  $('recMsg').innerHTML = REC.loading ? tr('기록을 불러오는 중…', 'Loading records…')
+    : REC.err ? `<span style="color:var(--warn)">⚠ ${REC.err}</span>`
+    : REC.demo ? `<span class="demo-tag">${tr('예시 데이터예요 · 실제 기록이 아니고 서버에도 저장되지 않아요', 'Example data · not real, not saved to the server')}</span>` : '';
+  if (!REC.raw && !REC.demo) return;
+  renderDay(); renderCal(); renderTrend();
+}
+function recCsv() {
+  const lines = [REC.head, ...REC.rows].map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(','));
+  const blob = new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `anigo_${REC.period}_${REC.date}${REC.demo ? '_example' : ''}.csv`; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+async function recJson() {     // 원본 기록 전체 (다른 곳에 활용할 때)
+  const blob = new Blob([JSON.stringify({ exported: new Date().toISOString(), stats: REC.raw || {}, history: REC.hist || {} }, null, 1)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `anigo_raw_${kstDate()}.json`; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function recInit() {
+  if (SITE !== 'admin' || !$('recKpi')) return;
+  $('recReload').addEventListener('click', recLoad);
+  $('recDemo').addEventListener('change', e => { REC.demo = e.target.checked; renderRecords(); });
+  $('recCsv').addEventListener('click', recCsv);
+  $('recJson').addEventListener('click', recJson);
+  $('recCal').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || b.disabled) return;
+    if (b.dataset.m) { const [y, m] = REC.month.split('-').map(Number); const d = new Date(Date.UTC(y, m - 1 + +b.dataset.m, 1)); REC.month = d.toISOString().slice(0, 7); renderCal(); return; }
+    if (b.dataset.today) { REC.date = kstDate(); REC.month = REC.date.slice(0, 7); renderRecords(); return; }
+    if (b.dataset.d) { REC.date = b.dataset.d; renderRecords(); $('recTitle').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  });
+  $('recTabs').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) { REC.period = b.dataset.p; renderTrend(); } });
+  // 마우스를 올리거나 누르면 값 표시
+  const tip = $('vtip');
+  const show = e => {
+    const t = e.target.closest('[data-tip]'); if (!t || !$('recView').contains(t)) { tip.hidden = true; return; }
+    tip.textContent = t.dataset.tip; tip.hidden = false;
+    const x = Math.min(window.innerWidth - tip.offsetWidth - 8, Math.max(8, e.clientX - tip.offsetWidth / 2));
+    tip.style.left = x + 'px'; tip.style.top = (e.clientY - tip.offsetHeight - 12) + 'px';
+  };
+  $('recView').addEventListener('pointermove', show);
+  $('recView').addEventListener('pointerdown', show);
+  $('recView').addEventListener('pointerleave', () => { tip.hidden = true; });
+}
+
+recInit();
+logInit();
 setInterval(tickLive, 1000);
 if (SITE === 'admin') setInterval(() => { refreshSimOnly(); renderEsp(); renderMonitor(); renderAdmin(); }, 1000);
 // 관리자 화면: 시뮬레이션 값도 1초마다 다시 계산 (방문자 화면과 같은 값)
