@@ -294,6 +294,31 @@ svg.ch .ax{font-size:9px;fill:#8a9087}
 @media (min-width:600px){.modal{align-items:center}}
 .note{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.6}
 .foot{font-size:11px;color:var(--muted);margin-top:16px;line-height:1.7}
+.fc .fchead{font-size:17px;font-weight:700;margin:2px 0 0;line-height:1.4}
+.fc .lv1{color:#2f7d4f}.fc .lv2{color:#b07d00}.fc .lv3{color:#c0392b}
+.fcbars{display:flex;align-items:stretch;gap:6px;height:120px;margin:14px 0 10px}
+.fcb{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+.fcbar{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center}
+.fcbar i{display:block;width:100%;max-width:34px;border-radius:8px 8px 3px 3px;opacity:.8}
+.fcb span{font-size:11px;color:#8a9087;white-space:nowrap}
+.fcb.now .fcbar i{opacity:1;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--deep)}
+.fcb.now span{color:var(--ink);font-weight:700}
+.fctip{font-size:14px;color:#4d554c;line-height:1.5}
+.fcsrc{font-size:11px;color:#9aa198;margin-top:8px}
+.mkbar{position:sticky;top:8px;z-index:1000;display:flex;gap:12px;align-items:center;margin:0 0 14px;background:#2f5240;color:#fff;border-radius:18px;padding:14px 14px 14px 18px;box-shadow:0 10px 30px rgba(0,0,0,.22);animation:mkin .35s ease-out}
+.mkbar[hidden]{display:none}
+.mktxt{flex:1;font-size:15px;line-height:1.55}
+.mktxt p{margin:0}.mktxt p+p{margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.22)}
+.mktxt b{color:#ffe08a}
+.mkok{flex:none;border:0;border-radius:12px;background:#fff;color:#2f5240;font:inherit;font-weight:700;font-size:14px;padding:9px 16px;cursor:pointer}
+@keyframes mkin{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+.zi.mki{grid-template-columns:minmax(110px,1fr) minmax(150px,2fr);min-width:0}
+.mksub{font-size:14px;margin:18px 0 8px}
+.mkform{display:flex;flex-direction:column;gap:10px}
+.mkform textarea{font:inherit;font-size:14px;color:var(--ink);padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;resize:vertical;line-height:1.5}
+.mkprev{background:var(--bg);border:1px dashed var(--line);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.7;color:#4d554c}
+.mkprev b{color:var(--ink)}
+.atabs a{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -314,6 +339,10 @@ svg.ch .ax{font-size:9px;fill:#8a9087}
   <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
 </div>
 <div class="wrap">
+  <div class="mkbar" id="mkBar" role="status" aria-live="polite" hidden>
+    <div class="mktxt" id="mkTxt"></div>
+    <button type="button" class="mkok" id="mkOk" data-en="OK">확인</button>
+  </div>
   <header class="top">
     <div class="brand"><span class="mk"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
   <rect width="120" height="120" rx="28" fill="#2f5240"/>
@@ -417,9 +446,10 @@ svg.ch .ax{font-size:9px;fill:#8a9087}
   <section class="visit">
     <a class="toplink" href="index.html" target="_blank" rel="noopener" data-en="Open visitor site ↗">방문자 사이트 열기 ↗</a>
     <nav class="atabs" aria-label="관리자 메뉴" data-en-aria="Admin menu">
-      <a href="#manage" class="on" data-en="① Zone management">① 구역 관리</a>
-      <a href="#monitor" class="" data-en="② Live status">② 실시간 현황</a>
-      <a href="#records" class="" data-en="③ Records">③ 기록·분석</a>
+      <a href="#manage" class="on" data-en="① Zones">① 구역 관리</a>
+      <a href="#schedule" class="" data-en="② Schedule">② 일정 관리</a>
+      <a href="#monitor" class="" data-en="③ Live">③ 실시간 현황</a>
+      <a href="#records" class="" data-en="④ Records">④ 기록·분석</a>
     </nav>
     <div class="eyebrow" data-en="ADMIN · 1">관리자 · 1</div>
     <h2 class="vtitle" data-en="Zone management">구역 관리</h2>
@@ -440,12 +470,6 @@ svg.ch .ax{font-size:9px;fill:#8a9087}
     <div class="usbmsg" id="zoneMsg" role="status"></div>
   </section>
 
-  <section class="panel">
-    <h2 data-en="🕒 Zone schedule">🕒 구역별 운영 정보</h2>
-    <p class="hint" style="margin:0 0 10px" data-en="Feeding times are favored in routes, routes warn when animals go inside, and zones close below the minimum temperature. Separate several feeding times with commas.">밥시간은 루트에서 맞춰 가도록 우선하고, 입사 시간이 가까우면 경고하고, 기온이 최저 관람 기온보다 낮으면 그 구역은 비공개로 빠져요. 밥시간이 여러 번이면 쉼표로 나눠 적어요.</p>
-    <div class="zinfo" id="infoAdmin"></div>
-    <div class="usbmsg" id="infoMsg" role="status"></div>
-  </section>
 
   <section class="panel">
     <h2 data-en="Visit conditions">관람 조건</h2>
@@ -461,25 +485,90 @@ svg.ch .ax{font-size:9px;fill:#8a9087}
   </section>
 
 
-  <p class="foot" data-en="※ <b>Only the sensor zones’ crowd level (ultrasonic) and animal movement (PIR) are real.</b> Feeding times, indoor times and temperature limits are what you set above. Other zones’ crowd and walking times are <b>estimates</b> (crowd forecasts use a survey of 155 people, then past sensor records once enough are saved).<br>※ Each ESP32 sends its scan to Firebase over Wi-Fi about every 4 s: crowd from 19 scan points (0–4 quiet · 5–10 moderate · 11+ busy), PIR motion → active / no motion → resting. If no value arrives for 1 minute, that zone switches back to demo data.<br>※ USB backup works only in Chrome or Edge on a PC (115200 bps). Close the Arduino IDE Serial Monitor first.">
-    ※ <b>실제 값은 센서 구역의 혼잡도(초음파)와 동물 움직임(PIR)뿐</b>이에요. 밥시간·입사 시간·관람 기온은 위 ‘구역별 운영 정보’에서 정한 값이에요. 다른 구역의 혼잡도와 걷는 시간은 <b>추정값</b>이에요(혼잡 예측은 설문 155명 응답 기준이고, 센서 기록이 쌓이면 그 구역·시간은 지난 기록 기준으로 바뀌어요).<br>
-    ※ ESP32는 약 4초마다 스캔 결과를 Wi-Fi로 Firebase에 올려요. 혼잡도는 19칸 중 감지 개수로 정해요(0~4 한산 · 5~10 보통 · 11~ 혼잡). PIR에 움직임이 있으면 활동 중, 없으면 쉬는 중이에요. 1분 넘게 값이 안 오면 그 구역은 시범 데이터로 돌아가요.<br>
+  <p class="foot" data-en="※ <b>Only the sensor zones’ crowd level (ultrasonic) and animal movement (PIR) are real.</b> Feeding times, indoor times and temperature limits are what you set on ② Schedule. Other zones’ crowd and walking times are <b>estimates</b> (crowd forecasts use a survey of 155 people, then past sensor records once enough are saved).<br>※ Each ESP32 sends its scan to Firebase over Wi-Fi about every 4 s: crowd from 19 scan points (0–3 quiet · 4–7 moderate · 8+ busy · 12+ danger, shown on the zone OLED), PIR motion → active / no motion → resting. If no value arrives for 1 minute, that zone switches back to demo data.<br>※ USB backup works only in Chrome or Edge on a PC (115200 bps). Close the Arduino IDE Serial Monitor first.">
+    ※ <b>실제 값은 센서 구역의 혼잡도(초음파)와 동물 움직임(PIR)뿐</b>이에요. 밥시간·입사 시간·관람 기온은 ‘② 일정 관리’에서 정한 값이에요. 다른 구역의 혼잡도와 걷는 시간은 <b>추정값</b>이에요(혼잡 예측은 설문 155명 응답 기준이고, 센서 기록이 쌓이면 그 구역·시간은 지난 기록 기준으로 바뀌어요).<br>
+    ※ ESP32는 약 4초마다 스캔 결과를 Wi-Fi로 Firebase에 올려요. 혼잡도는 19칸 중 감지 개수로 정해요(0~3 한산 · 4~7 보통 · 8~ 혼잡 · 12~ 위험이면 구역 OLED에 경고). PIR에 움직임이 있으면 활동 중, 없으면 쉬는 중이에요. 1분 넘게 값이 안 오면 그 구역은 시범 데이터로 돌아가요.<br>
     ※ 예비용 USB 연결은 PC의 크롬이나 엣지에서만 돼요(115200bps). 아두이노 IDE의 시리얼 모니터는 꼭 닫아 주세요.
   </p>
   </div>
 
-  <!-- ===== 관리자 2 · 실시간 현황 ===== -->
+  <!-- ===== 관리자 2 · 일정 관리 ===== -->
+  <div class="view" data-view="schedule" hidden>
+  <section class="visit">
+    <a class="toplink" href="index.html" target="_blank" rel="noopener" data-en="Open visitor site ↗">방문자 사이트 열기 ↗</a>
+    <nav class="atabs" aria-label="관리자 메뉴" data-en-aria="Admin menu">
+      <a href="#manage" class="" data-en="① Zones">① 구역 관리</a>
+      <a href="#schedule" class="on" data-en="② Schedule">② 일정 관리</a>
+      <a href="#monitor" class="" data-en="③ Live">③ 실시간 현황</a>
+      <a href="#records" class="" data-en="④ Records">④ 기록·분석</a>
+    </nav>
+    <div class="eyebrow" data-en="ADMIN · 2">관리자 · 2</div>
+    <h2 class="vtitle" data-en="Schedule">일정 관리</h2>
+    <p class="vsub" data-en="Set mukbang LIVE times, visitor alerts and each zone’s daily schedule. Saved values reach every visitor right away.">먹방 LIVE 시간과 방문자 알림, 구역별 운영 정보를 정해요. 저장하면 모든 방문자 화면에 바로 반영돼요.</p>
+  </section>
+
+  <section class="panel" id="mkPanel">
+    <h2><span data-en="🍖 Mukbang LIVE times">🍖 먹방 LIVE 시간</span> <span class="hint" data-en="by zone">구역별</span></h2>
+    <p class="hint" style="margin:0 0 10px" data-en="Separate several times with commas. Leave empty if a zone has no LIVE. Zones at the same time are announced together.">시간이 여러 번이면 쉼표로 나눠 적어요. LIVE가 없는 구역은 비워 두세요. 같은 시각의 구역들은 방문자에게 한 번에 묶어서 알려요.</p>
+    <div class="zinfo" id="mkAdmin"></div>
+
+    <h3 class="mksub" data-en="🔔 Mukbang LIVE alert">🔔 먹방 LIVE 알림</h3>
+    <div class="mkform">
+      <div class="row">
+        <label class="field"><span data-en="Show alert (minutes before start)">알림 띄우는 시점 (시작 몇 분 전)</span><input type="number" id="mkLead" min="1" max="180" step="1"></label>
+        <label class="field"><span data-en="Alert">알림</span><select id="mkOn"><option value="1" data-en="On">켜기</option><option value="0" data-en="Off">끄기</option></select></label>
+      </div>
+      <label class="field"><span data-en="Message (Korean)">안내 문구 (한국어)</span><textarea id="mkMsg" rows="3"></textarea></label>
+      <label class="field"><span data-en="Message (English)">안내 문구 (영어)</span><textarea id="mkMsgEn" rows="3"></textarea></label>
+    </div>
+
+    <h3 class="mksub" data-en="🏠 Going-home alert">🏠 입사 알림 <span class="hint" data-en="times: ‘Zone schedule’ below">입사 시각은 아래 ‘구역별 운영 정보’에서</span></h3>
+    <div class="mkform">
+      <div class="row">
+        <label class="field"><span data-en="Show alert (minutes before)">알림 띄우는 시점 (입사 몇 분 전)</span><input type="number" id="inLead" min="1" max="180" step="1"></label>
+        <label class="field"><span data-en="Alert">알림</span><select id="inOn"><option value="1" data-en="On">켜기</option><option value="0" data-en="Off">끄기</option></select></label>
+      </div>
+      <label class="field"><span data-en="Message (Korean)">안내 문구 (한국어)</span><textarea id="inMsg" rows="3"></textarea></label>
+      <label class="field"><span data-en="Message (English)">안내 문구 (영어)</span><textarea id="inMsgEn" rows="3"></textarea></label>
+      <p class="hint" style="margin:0" data-en="Fill-ins: {구역}/{zones} = zones at that time · {시각}/{time} = time · {분}/{min} = minutes left. If every open zone shares a time it says ‘all zones’.">자동으로 채워지는 칸: {구역} = 그 시각의 구역들 · {시각} = 시각 · {분} = 남은 분 (영어 문구는 {zones} {time} {min}). 문을 연 모든 구역이 같은 시각이면 ‘모든 구역’으로 나와요.</p>
+      <div class="mkprev" id="mkPrev"></div>
+      <div class="rbtns">
+        <button type="button" class="vback" id="mkReset" data-en="Default values">기본값으로</button>
+        <button type="button" class="vback" id="mkTest" data-en="Preview">미리보기</button>
+        <button type="button" class="vgo" id="mkSave" data-en="Save">저장</button>
+      </div>
+      <div class="usbmsg" id="mkOut" role="status"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2 data-en="🕒 Zone schedule">🕒 구역별 운영 정보</h2>
+    <p class="hint" style="margin:0 0 10px" data-en="Feeding times are favored in routes, routes warn when animals go inside, and zones close below the minimum temperature. Separate several feeding times with commas.">밥시간은 루트에서 맞춰 가도록 우선하고, 입사 시간이 가까우면 경고하고, 기온이 최저 관람 기온보다 낮으면 그 구역은 비공개로 빠져요. 밥시간이 여러 번이면 쉼표로 나눠 적어요.</p>
+    <div class="zinfo" id="infoAdmin"></div>
+    <div class="usbmsg" id="infoMsg" role="status"></div>
+  </section>
+  </div>
+
+  <!-- ===== 관리자 3 · 실시간 현황 ===== -->
   <div class="view" data-view="monitor" hidden>
   <section class="visit">
     <a class="toplink" href="index.html" target="_blank" rel="noopener" data-en="Open visitor site ↗">방문자 사이트 열기 ↗</a>
     <nav class="atabs" aria-label="관리자 메뉴" data-en-aria="Admin menu">
-      <a href="#manage" class="" data-en="① Zone management">① 구역 관리</a>
-      <a href="#monitor" class="on" data-en="② Live status">② 실시간 현황</a>
-      <a href="#records" class="" data-en="③ Records">③ 기록·분석</a>
+      <a href="#manage" class="" data-en="① Zones">① 구역 관리</a>
+      <a href="#schedule" class="" data-en="② Schedule">② 일정 관리</a>
+      <a href="#monitor" class="on" data-en="③ Live">③ 실시간 현황</a>
+      <a href="#records" class="" data-en="④ Records">④ 기록·분석</a>
     </nav>
-    <div class="eyebrow" data-en="ADMIN · 2">관리자 · 2</div>
+    <div class="eyebrow" data-en="ADMIN · 3">관리자 · 3</div>
     <h2 class="vtitle" data-en="Live status">실시간 현황</h2>
     <p class="vsub" data-en="Crowd, noise and animal movement for all 7 zones, updated every second.">7개 구역의 혼잡도·소음·동물 움직임을 한눈에 봐요. 1초마다 새로 고쳐져요.</p>
+  </section>
+  <section class="panel fc" id="fcCard">
+    <h2><span data-en="🔮 Today’s expected crowd">🔮 오늘 예상 혼잡도</span> <span class="hint" id="fcDay"></span></h2>
+    <div class="fchead" id="fcHead"></div>
+    <div class="fcbars" id="fcBars" role="img" aria-label="시간대별 예상 혼잡도" data-en-aria="Expected crowd by hour"></div>
+    <div class="fctip" id="fcTip"></div>
+    <div class="fcsrc" id="fcSrc"></div>
   </section>
   <section class="panel">
     <div class="msum" id="monSum"></div>
@@ -503,16 +592,17 @@ svg.ch .ax{font-size:9px;fill:#8a9087}
   </details>
   </div>
 
-  <!-- ===== 관리자 3 · 기록·분석 ===== -->
+  <!-- ===== 관리자 4 · 기록·분석 ===== -->
   <div class="view" data-view="records" id="recView" hidden>
   <section class="visit">
     <a class="toplink" href="index.html" target="_blank" rel="noopener" data-en="Open visitor site ↗">방문자 사이트 열기 ↗</a>
     <nav class="atabs" aria-label="관리자 메뉴" data-en-aria="Admin menu">
       <a href="#manage" class="" data-en="① Zones">① 구역 관리</a>
-      <a href="#monitor" class="" data-en="② Live status">② 실시간 현황</a>
-      <a href="#records" class="on" data-en="③ Records">③ 기록·분석</a>
+      <a href="#schedule" class="" data-en="② Schedule">② 일정 관리</a>
+      <a href="#monitor" class="" data-en="③ Live">③ 실시간 현황</a>
+      <a href="#records" class="on" data-en="④ Records">④ 기록·분석</a>
     </nav>
-    <div class="eyebrow" data-en="ADMIN · 3">관리자 · 3</div>
+    <div class="eyebrow" data-en="ADMIN · 4">관리자 · 4</div>
     <h2 class="vtitle" data-en="Records &amp; analysis">기록·분석</h2>
     <p class="vsub" data-en="Visitors, crowd, preferences, time spent and animal rest times are saved every day. Pick a day in the calendar, or compare periods below.">이용자 수·혼잡도·동물 선호도·체류 시간·동물이 쉬는 시간대가 날마다 쌓여요. 달력에서 날짜를 고르거나, 아래에서 기간별 추이를 볼 수 있어요.</p>
   </section>
@@ -797,7 +887,39 @@ async function pullSurveyModel() {
   try {
     const r = surveyFromRemote(await fbReq('/model'));
     SURVEY = r || SURVEY_BUILTIN; SURVEY_SRC = r ? 'remote' : 'builtin';
+    renderForecast();
   } catch (_) { /* 못 받으면 내장 모델 그대로 */ }
+}
+// ----- 1단계 화면 '오늘 예상 혼잡도' 카드 (네이버 지도식 시간대별 막대) -----
+const DAY_NAME = { weekday: ['평일', 'Weekday'], vacation_weekday: ['방학 중 평일', 'School-break weekday'], saturday: ['토요일', 'Saturday'], sunday: ['일요일', 'Sunday'], holiday: ['공휴일', 'Holiday'] };
+const SEASON_NAME = { spring: ['봄', 'Spring'], summer: ['여름', 'Summer'], autumn: ['가을', 'Autumn'], winter: ['겨울', 'Winter'] };
+// 동물원 전체 예상 혼잡도 = 7개 구역 예측의 평균 (지난 기록이 있는 구역은 기록, 없으면 설문)
+const parkCrowd = t => ANIMALS.reduce((s, a) => s + baselineCrowd(a, t), 0) / ANIMALS.length;
+function renderForecast() {
+  const box = document.getElementById('fcBars'); if (!box || typeof S === 'undefined') return;
+  const key = kstKey(), d = dayTypeOf(key), se = seasonOf(key);
+  const k = new Date(Date.now() + 9 * 3600e3), nowMin = k.getUTCHours() * 60 + k.getUTCMinutes();
+  const open = nowMin >= OPEN && nowMin < CLOSE, curH = Math.floor(nowMin / 60);
+  const CL = crowdNames(), COL = ['', '#2f7d4f', '#d99a00', '#c0392b'], vals = [];
+  for (let h = OPEN / 60; h < CLOSE / 60; h++) vals.push({ h, c: parkCrowd(h * 60 + 30) });
+  box.innerHTML = vals.map(({ h, c }) => {
+    const lv = crowdLevel(c), on = open && h === curH;
+    return `<div class="fcb${on ? ' now' : ''}" title="${h}${tr('시', ':00')} · ${CL[lv]}"><b class="fcbar"><i style="height:${Math.max(6, Math.round(c * 100))}%;background:${COL[lv]}"></i></b><span>${on ? tr('지금', 'Now') : h + tr('시', '')}</span></div>`;
+  }).join('');
+  const day = SURVEY.day_mult[d] * SURVEY.season_mult[se];
+  const dayTxt = day >= 1.3 ? tr('평소보다 붐비는 날이에요', 'Busier than usual today') : day <= 0.75 ? tr('평소보다 한산한 날이에요', 'Quieter than usual today') : tr('평소와 비슷한 날이에요', 'An average day');
+  const rest = vals.filter(v => !open || v.h >= curH), best = rest.length ? rest.reduce((x, y) => (y.c < x.c ? y : x)) : null;
+  let head = nowMin < OPEN ? tr(`개장 전이에요 · ${OPEN / 60}시부터 예상`, `Not open yet · forecast from ${OPEN / 60}:00`)
+    : tr('오늘 관람 시간이 끝났어요', 'Closed for today');
+  if (open) { const lv = crowdLevel(parkCrowd(nowMin)); head = tr(`지금 ${curH}시 예상: <b class="lv${lv}">${CL[lv]}</b>`, `Now (${curH}:00): <b class="lv${lv}">${CL[lv]}</b>`); }
+  document.getElementById('fcHead').innerHTML = head;
+  document.getElementById('fcDay').textContent = `${tr(...DAY_NAME[d])} · ${tr(...SEASON_NAME[se])}`;
+  document.getElementById('fcTip').innerHTML = dayTxt + (best ? tr(` · 가장 한산한 시간 <b>${best.h}시</b>`, ` · Quietest: <b>${best.h}:00</b>`) : '');
+  const past = ANIMALS.some(a => vals.some(v => profileCrowd(a, v.h * 60 + 30) != null));
+  document.getElementById('fcSrc').textContent = (SURVEY_SRC === 'remote'
+    ? tr(`🧠 관리자 재학습 모델(${SURVEY.version})로 예측`, `🧠 Predicted by the retrained model (${SURVEY.version})`)
+    : tr(`📋 설문 ${SURVEY.rows}명 응답으로 학습한 예측`, `📋 Learned from a survey of ${SURVEY.rows} people`))
+    + (past ? tr(' + 📊 지난 센서 기록', ' + 📊 past sensor records') : '');
 }
 function baselineCrowd(a, t) {
   const p = profileCrowd(a, t); if (p != null) return clamp(p);
@@ -1005,11 +1127,12 @@ function fbErrText(e) {
 async function pullRemote() {
   try {
     // 기록(stats·history)은 커지니까 받지 않고, 실시간에 필요한 것만
-    const parts = ['live', 'manual', 'config', 'profile', 'info'];
+    const parts = ['live', 'manual', 'config', 'profile', 'info', 'mukbang'];
     const got = await Promise.all(parts.map(k => fbReq('/' + k)));
     const d = Object.fromEntries(parts.map((k, i) => [k, got[i]]));
     Remote.profile = d.profile || {};
     applyInfo(d.info);
+    applyMukbang(d.mukbang);
     Remote.live = d.live || {};
     applyManualRemote(d.manual);
     for (const [id, v] of Object.entries(Remote.live)) {
@@ -1115,6 +1238,164 @@ async function saveInfo(row) {
     const all = JSON.parse(Remote.infoKey || '{}'); all[id] = body; document.activeElement.blur(); applyInfo(all);
     $('infoMsg').textContent = tr(`✓ ${nm(A[id])} 저장했어요. 방문자 화면에 바로 반영돼요.`, `✓ Saved ${nm(A[id])}. Visitors see it right away.`);
   } catch (e) { $('infoMsg').textContent = tr('⚠ 저장하지 못했어요: ', '⚠ Couldn’t save: ') + fbErrText(e); }
+}
+
+
+/* ================= 일정 알림: 먹방 LIVE + 입사 =================
+ * 관리자 ② 일정 관리에서 정한 값 → zoo/mukbang = { on, lead, times: {구역id: '14:00,15:00'}, msg, msgEn,
+ *                                               indoor: { on, lead, msg, msgEn } }
+ * 입사 시각은 '구역별 운영 정보'(zoo/info/<구역>.indoor)를 그대로 사용
+ * 방문자 사이트: 시작 lead분 전 ~ 시작 시각까지 상단 알림. 같은 시각 구역은 한 번에, '확인'을 누르면 그 회차는 다시 안 뜸
+ * 같은 값을 ESP32(OLED)도 읽어서 자기 구역 화면에 띄움
+ */
+const MK_DEFAULT = {
+  on: true, lead: 15,
+  times: { tropical: '14:00', bird: '15:00', kid: '14:00', monkey: '14:00', beast: '14:00,15:00', herb: '15:00', sea: '14:00' },
+  msg: '🍖 {분}분 뒤 {시각}, {구역}에서 먹방 LIVE가 시작돼요! 동물들이 밥 먹는 모습을 가까이에서 볼 수 있어요.',
+  msgEn: '🍖 Mukbang LIVE starts in {min} min ({time}) at {zones}! Come and watch the animals eat up close.',
+  indoor: {
+    on: true, lead: 15,
+    msg: '🏠 {분}분 뒤 {시각}, {구역} 동물들이 집으로 돌아가요. 그 전에 꼭 만나러 오세요!',
+    msgEn: '🏠 In {min} min ({time}) the animals at {zones} go home for the day. Come say hi before then!',
+  },
+};
+let MK = MK_DEFAULT, MK_KEY = '';
+const mkEsc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const mkSplit = s => String(s || '').split(/[,\s]+/).map(v => v.trim()).filter(Boolean);
+const mkTimes = s => mkSplit(s).filter(v => HHMM.test(v)).map(v => v.padStart(5, '0'));
+const mkLeadOk = v => { const n = Math.round(Number(v)); return n >= 1 && n <= 180 ? n : null; };
+const mkStr = (v, d) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, 300) : d);
+function mkNormalize(m) {
+  const ok = m && typeof m === 'object', D = MK_DEFAULT, i = ok && m.indoor && typeof m.indoor === 'object' ? m.indoor : {};
+  return {
+    on: ok && typeof m.on === 'boolean' ? m.on : D.on,
+    lead: (ok && mkLeadOk(m.lead)) || D.lead,
+    times: Object.fromEntries(ANIMALS.map(a => [a.id, ok && m.times && typeof m.times[a.id] === 'string' ? mkTimes(m.times[a.id]).join(',') : (D.times[a.id] || '')])),
+    msg: mkStr(ok && m.msg, D.msg), msgEn: mkStr(ok && m.msgEn, D.msgEn),
+    indoor: { on: typeof i.on === 'boolean' ? i.on : D.indoor.on, lead: mkLeadOk(i.lead) || D.indoor.lead,
+              msg: mkStr(i.msg, D.indoor.msg), msgEn: mkStr(i.msgEn, D.indoor.msgEn) },
+  };
+}
+function applyMukbang(m) {
+  const next = mkNormalize(m), key = JSON.stringify(next);
+  if (key === MK_KEY) return;
+  MK_KEY = key; MK = next;
+  renderMkAdmin(); checkMukbang();
+}
+const mkNowMin = () => { const k = new Date(Date.now() + 9 * 3600e3); return k.getUTCHours() * 60 + k.getUTCMinutes() + k.getUTCSeconds() / 60; };
+const mkClock = t => { const h = Math.floor(t / 60), m = t % 60, h12 = (h + 11) % 12 + 1;
+  return LANG === 'en' ? `${h12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}` : `${h < 12 ? '오전' : '오후'} ${h12}시${m ? ` ${m}분` : ''}`; };
+const mkOpen = () => ANIMALS.filter(a => !(typeof S !== 'undefined' && S.closed.has(a.id)));
+// kind: 'live' = 먹방 LIVE(일정 관리 시각) / 'indoor' = 입사(운영 정보의 입사 시각)
+function mkGroups(cfg, nowMin, kind) {
+  const by = {}, lead = kind === 'indoor' ? cfg.indoor.lead : cfg.lead;
+  for (const a of mkOpen()) {                                                       // 오늘 휴관 구역은 빼고
+    const ts = kind === 'indoor' ? mkTimes(a.indoor) : mkTimes(cfg.times[a.id]);
+    for (const t of ts) (by[t] = by[t] || []).push(a);
+  }
+  return Object.entries(by).map(([t, zones]) => ({ kind, t, min: T(t), zones, lead })).sort((x, y) => x.min - y.min)
+    .filter(g => nowMin == null || (nowMin >= g.min - lead && nowMin < g.min));
+}
+const mkZoneText = g => (g.zones.length > 1 && g.zones.length === mkOpen().length ? tr('모든 구역', 'all zones')
+  : g.zones.map(a => tr(a.name, a.en || a.name)).join(', '));
+function mkText(cfg, g, nowMin) {
+  const c = g.kind === 'indoor' ? cfg.indoor : cfg;
+  const left = nowMin == null ? g.lead : Math.max(1, Math.ceil(g.min - nowMin));
+  return mkEsc(LANG === 'en' ? c.msgEn : c.msg)
+    .replace(/\{(분|min)\}/g, left).replace(/\{(시각|time)\}/g, mkClock(g.min))
+    .replace(/\{(구역|zones)\}/g, `<b>${mkEsc(mkZoneText(g))}</b>`);
+}
+function mkActive(cfg, nowMin) {
+  return [...(cfg.on ? mkGroups(cfg, nowMin, 'live') : []), ...(cfg.indoor.on ? mkGroups(cfg, nowMin, 'indoor') : [])].sort((x, y) => x.min - y.min);
+}
+const MK_SEEN = new Set();
+const mkSeenKey = g => `anigo-mk-${kstKey()}-${g.kind}-${g.t}`;
+function mkIsSeen(g) {
+  if (MK_SEEN.has(mkSeenKey(g))) return true;
+  try { return localStorage.getItem(mkSeenKey(g)) === '1'; } catch (e) { return false; }
+}
+function mkShow(html, keys, preview) {
+  const bar = $('mkBar'); if (!bar) return;
+  if (!html) { bar.hidden = true; return; }
+  if (bar.hidden || $('mkTxt').innerHTML !== html) $('mkTxt').innerHTML = html;
+  bar.dataset.keys = keys.join('|'); bar.dataset.preview = preview ? '1' : '';
+  bar.hidden = false;
+}
+// 방문자 사이트: 5초마다 확인
+function checkMukbang() {
+  const bar = $('mkBar'); if (!bar || bar.dataset.preview === '1') return;
+  if (SITE !== 'visitor') { bar.hidden = true; return; }
+  const now = mkNowMin(), gs = mkActive(MK, now).filter(g => !mkIsSeen(g));
+  mkShow(gs.map(g => `<p>${mkText(MK, g, now)}</p>`).join(''), gs.map(mkSeenKey), false);
+}
+function mkDismiss() {
+  const bar = $('mkBar'); if (!bar) return;
+  if (bar.dataset.preview !== '1') for (const k of (bar.dataset.keys || '').split('|').filter(Boolean)) {
+    MK_SEEN.add(k); try { localStorage.setItem(k, '1'); } catch (e) {}
+  }
+  bar.dataset.preview = ''; bar.hidden = true;
+}
+// ----- 관리자 ② 일정 관리 -----
+function mkFromForm() {
+  const times = {}, bad = [];
+  for (const row of document.querySelectorAll('#mkAdmin .mki[data-z]')) {
+    const id = row.dataset.z, vals = mkSplit(row.querySelector('.mkt').value);
+    const wrong = vals.filter(v => !HHMM.test(v));
+    if (wrong.length) bad.push(`${nm(A[id])}: ${wrong.join(', ')}`);
+    times[id] = vals.filter(v => HHMM.test(v)).map(v => v.padStart(5, '0')).sort().join(',');
+  }
+  const cfg = { on: $('mkOn').value === '1', lead: mkLeadOk($('mkLead').value), times, msg: $('mkMsg').value.trim(), msgEn: $('mkMsgEn').value.trim(),
+    indoor: { on: $('inOn').value === '1', lead: mkLeadOk($('inLead').value), msg: $('inMsg').value.trim(), msgEn: $('inMsgEn').value.trim() } };
+  let err = '';
+  if (bad.length) err = tr(`⚠ 시간은 14:00처럼 적어 주세요 — ${bad.join(' / ')}`, `⚠ Write times like 14:00 — ${bad.join(' / ')}`);
+  else if (!cfg.lead || !cfg.indoor.lead) err = tr('⚠ 알림 시점은 1~180분 사이로 적어 주세요.', '⚠ Alert time must be 1–180 minutes.');
+  else if (!cfg.msg || !cfg.msgEn || !cfg.indoor.msg || !cfg.indoor.msgEn) err = tr('⚠ 안내 문구를 비워 둘 수 없어요.', '⚠ Messages can’t be empty.');
+  return { cfg, err };
+}
+function renderMkPreview() {
+  const el = $('mkPrev'); if (!el) return;
+  const { cfg, err } = mkFromForm();
+  if (err) { el.innerHTML = `<span style="color:var(--warn)">${mkEsc(err)}</span>`; return; }
+  const line = g => `${g.kind === 'indoor' ? '🏠' : '🍖'} ${mkClock(g.min)} · ${mkEsc(mkZoneText(g))} <span class="hint">(${tr(`${fmt(g.min - g.lead)}에 알림`, `alert at ${fmt(g.min - g.lead)}`)})</span>`;
+  const live = mkGroups(cfg, null, 'live'), home = mkGroups(cfg, null, 'indoor');
+  const all = [...live, ...home].sort((x, y) => x.min - y.min);
+  el.innerHTML = all.length
+    ? `<b>${tr('오늘 알림 일정', 'Today’s alerts')}</b><br>` + all.map(g => line(g) + ((g.kind === 'live' ? cfg.on : cfg.indoor.on) ? '' : ` <span class="hint">${tr('· 알림 꺼짐', '· off')}</span>`)).join('<br>')
+      + `<br><br><b>${tr('알림 예시', 'Alert examples')}</b>` + [live[0], home[0]].filter(Boolean).map(g => `<br>${mkText(cfg, g, null)}`).join('')
+    : tr('등록된 일정이 없어요.', 'No schedule set.');
+}
+function renderMkAdmin(force) {
+  const el = $('mkAdmin'); if (!el || SITE !== 'admin') return;
+  if (!force && $('mkPanel').contains(document.activeElement)) return;     // 입력 중이면 다시 그리지 않음
+  el.innerHTML = `<div class="zi mki zih"><span>${tr('구역', 'Zone')}</span><span>${tr('LIVE 시작 시각', 'LIVE start times')}</span></div>` +
+    ANIMALS.map(a => `<div class="zi mki" data-z="${a.id}"><span class="zin">${a.emoji} ${nm(a)}</span>
+      <input type="text" inputmode="numeric" class="mkt" value="${MK.times[a.id].split(',').filter(Boolean).join(', ')}" placeholder="${tr('예: 14:00, 15:00', 'e.g. 14:00, 15:00')}" aria-label="${tr(`${nm(a)} 먹방 LIVE 시각`, `${nm(a)} mukbang LIVE times`)}"></div>`).join('');
+  $('mkLead').value = MK.lead; $('mkOn').value = MK.on ? '1' : '0';
+  $('mkMsg').value = MK.msg; $('mkMsgEn').value = MK.msgEn;
+  $('inLead').value = MK.indoor.lead; $('inOn').value = MK.indoor.on ? '1' : '0';
+  $('inMsg').value = MK.indoor.msg; $('inMsgEn').value = MK.indoor.msgEn;
+  renderMkPreview();
+}
+async function saveMk() {
+  const { cfg, err } = mkFromForm();
+  if (err) { $('mkOut').textContent = err; return; }
+  try {
+    await fbReq('/mukbang', 'PUT', { ...cfg, ts: { '.sv': 'timestamp' } });
+    document.activeElement && document.activeElement.blur();
+    MK_KEY = ''; applyMukbang(cfg); renderMkAdmin(true);
+    $('mkOut').textContent = tr('✓ 저장했어요. 방문자 사이트와 구역 OLED에 바로 반영돼요.', '✓ Saved. Visitors and zone OLEDs get it right away.');
+  } catch (e) { $('mkOut').textContent = tr('⚠ 저장하지 못했어요: ', '⚠ Couldn’t save: ') + fbErrText(e); }
+}
+function mkResetForm() {
+  const keep = MK; MK = MK_DEFAULT; renderMkAdmin(true); MK = keep;
+  $('mkOut').textContent = tr('기본값을 채웠어요. 저장을 눌러야 적용돼요.', 'Defaults filled in. Press Save to apply.');
+}
+function mkTestAlert() {
+  const { cfg, err } = mkFromForm();
+  if (err) { $('mkOut').textContent = err; return; }
+  const gs = [mkGroups(cfg, null, 'live')[0], mkGroups(cfg, null, 'indoor')[0]].filter(Boolean);
+  if (!gs.length) { $('mkOut').textContent = tr('미리 볼 일정이 없어요.', 'Nothing to preview.'); return; }
+  mkShow(gs.map(g => `<p>${mkText(cfg, g, null)}</p>`).join(''), [], true);
 }
 
 // 11. 지난 센서 기록 → 요일 종류(평일/주말) × 시간별 평균 혼잡도 → zoo/profile (방문자 예측에 사용)
@@ -1345,7 +1626,8 @@ function applyInfo(info) {
     a.minTemp = typeof x.minTemp === 'number' ? x.minTemp : a.def.minTemp;
   }
   renderGrid(); if (S.planned) plan();
-  if (SITE === 'admin') renderInfoAdmin();
+  if (SITE === 'admin') { renderInfoAdmin(); renderMkPreview(); checkMukbang(); }
+  else checkMukbang();
 }
 function crowdLevel(c) { return c < 0.34 ? 1 : c < 0.67 ? 2 : 3; }
 
@@ -1820,6 +2102,7 @@ async function refresh() {
   S.updatedAt = new Date().toLocaleTimeString(loc());
   renderLive();
   renderGrid();
+  renderForecast();
   if (S.planned) plan();
 }
 
@@ -1880,7 +2163,7 @@ function showView() {
   let v = (location.hash || '#time').slice(1);
   if (v === 'visit') v = 'time';
   if (!['time', 'zones', 'route'].includes(v)) v = 'time';
-  if (SITE === 'admin') v = location.hash === '#monitor' ? 'monitor' : location.hash === '#records' ? 'records' : 'admin';   // 관리자: ① 구역 관리 / ② 실시간 현황 / ③ 기록·분석
+  if (SITE === 'admin') v = ({ '#schedule': 'schedule', '#monitor': 'monitor', '#records': 'records' })[location.hash] || 'admin';   // 관리자: ① 구역 관리 / ② 실시간 현황 / ③ 기록·분석
   if (v === 'records' && !REC.raw && !REC.loading) recLoad();
   if (v === 'route' && !S.planned) { location.hash = 'zones'; return; }  // 루트를 짜기 전엔 구역 선택으로
   document.querySelectorAll('.view').forEach(el => { el.hidden = el.dataset.view !== v; });
@@ -1909,7 +2192,7 @@ function setLang(l) {
   applyStatic();
   if (S.updatedAtMs) S.updatedAt = new Date(S.updatedAtMs).toLocaleTimeString(loc());
   buildSensorSelect();
-  renderEndTime(); paintWheel(); renderGrid(); renderLive(); renderServer(); renderAdmin(); renderMonitor(); renderRecords();
+  renderEndTime(); paintWheel(); renderGrid(); renderForecast(); renderMkAdmin(true); checkMukbang(); renderLive(); renderServer(); renderAdmin(); renderMonitor(); renderRecords();
   if (S.planned) plan(); else renderMap(null);
 }
 document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
@@ -2314,6 +2597,16 @@ function recInit() {
 }
 
 recInit();
+// 먹방 LIVE: 방문자 상단 알림(5초마다 확인) + 관리자 ② 일정 관리
+$('mkOk').addEventListener('click', mkDismiss);
+setInterval(checkMukbang, 5000); checkMukbang();
+if (SITE === 'admin') {
+  renderMkAdmin(true);
+  $('mkPanel').addEventListener('input', renderMkPreview);
+  $('mkSave').addEventListener('click', saveMk);
+  $('mkReset').addEventListener('click', mkResetForm);
+  $('mkTest').addEventListener('click', mkTestAlert);
+}
 logInit();
 if (SITE === 'admin') {
   renderInfoAdmin();
