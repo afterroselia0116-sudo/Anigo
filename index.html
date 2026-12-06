@@ -461,8 +461,8 @@ svg.ch .ax{font-size:9px;fill:#8a9087}
   </section>
 
 
-  <p class="foot" data-en="※ <b>Only the sensor zones’ crowd level (ultrasonic) and animal movement (PIR) are real.</b> Feeding times, indoor times and temperature limits are what you set above. Other zones’ crowd and walking times are <b>estimates</b> (crowd forecasts use past sensor records once enough are saved).<br>※ Each ESP32 sends its scan to Firebase over Wi-Fi about every 4 s: crowd from 19 scan points (0–4 quiet · 5–10 moderate · 11+ busy), PIR motion → active / no motion → resting. If no value arrives for 1 minute, that zone switches back to demo data.<br>※ USB backup works only in Chrome or Edge on a PC (115200 bps). Close the Arduino IDE Serial Monitor first.">
-    ※ <b>실제 값은 센서 구역의 혼잡도(초음파)와 동물 움직임(PIR)뿐</b>이에요. 밥시간·입사 시간·관람 기온은 위 ‘구역별 운영 정보’에서 정한 값이에요. 다른 구역의 혼잡도와 걷는 시간은 <b>추정값</b>이에요(혼잡 예측은 센서 기록이 쌓이면 지난 기록 기준으로 바뀌어요).<br>
+  <p class="foot" data-en="※ <b>Only the sensor zones’ crowd level (ultrasonic) and animal movement (PIR) are real.</b> Feeding times, indoor times and temperature limits are what you set above. Other zones’ crowd and walking times are <b>estimates</b> (crowd forecasts use a survey of 155 people, then past sensor records once enough are saved).<br>※ Each ESP32 sends its scan to Firebase over Wi-Fi about every 4 s: crowd from 19 scan points (0–4 quiet · 5–10 moderate · 11+ busy), PIR motion → active / no motion → resting. If no value arrives for 1 minute, that zone switches back to demo data.<br>※ USB backup works only in Chrome or Edge on a PC (115200 bps). Close the Arduino IDE Serial Monitor first.">
+    ※ <b>실제 값은 센서 구역의 혼잡도(초음파)와 동물 움직임(PIR)뿐</b>이에요. 밥시간·입사 시간·관람 기온은 위 ‘구역별 운영 정보’에서 정한 값이에요. 다른 구역의 혼잡도와 걷는 시간은 <b>추정값</b>이에요(혼잡 예측은 설문 155명 응답 기준이고, 센서 기록이 쌓이면 그 구역·시간은 지난 기록 기준으로 바뀌어요).<br>
     ※ ESP32는 약 4초마다 스캔 결과를 Wi-Fi로 Firebase에 올려요. 혼잡도는 19칸 중 감지 개수로 정해요(0~4 한산 · 5~10 보통 · 11~ 혼잡). PIR에 움직임이 있으면 활동 중, 없으면 쉬는 중이에요. 1분 넘게 값이 안 오면 그 구역은 시범 데이터로 돌아가요.<br>
     ※ 예비용 USB 연결은 PC의 크롬이나 엣지에서만 돼요(115200bps). 아두이노 IDE의 시리얼 모니터는 꼭 닫아 주세요.
   </p>
@@ -715,9 +715,94 @@ function profileCrowd(a, t) {
   if (v0 == null && v1 == null) return null;
   return v0 == null ? v1 : v1 == null ? v0 : v0 * (1 - f) + v1 * f;
 }
+/* ================= 3-1. 설문 기반 혼잡 예측 (2차 설문 155명, 2026-12-06) =================
+ * 지난 기록(zoo/profile)이 아직 없는 구역·시간에 '기본 공식' 대신 사용해요.
+ * 예상 붐빔 지수 = 요일 유형(평일/방학 중 평일/토·일/공휴일) × 계절 × 시간대 × 구역 배수 (1.0 = 1년 평균 시간대)
+ * 관리자가 나중에 재학습해서 zoo/model 에 올리면 형식이 맞을 때만 그 값으로 바뀌어요 (10분마다 확인).
+ * 공휴일·방학은 매년 추가해 주세요 (2028년 공휴일은 2027년 6월 월력요항 발표 뒤에).
+ */
+const SURVEY_BUILTIN = {"version":"2026-12-06","rows":155,"hours":[9,10,11,12,13,14,15,16,17,18],"day_mult":{"weekday":0.7598,"vacation_weekday":1.2739,"saturday":1.0432,"sunday":1.0432,"holiday":2.4802},"season_mult":{"spring":1.5602,"summer":0.5968,"autumn":1.2957,"winter":0.5473},"hour_shape":{"weekday":[0.5033,1.0772,1.4635,1.4215,1.0822,0.8654,0.6605,0.4297,0.2012,0.096],"vacation_weekday":[0.4738,0.9343,1.2158,1.2428,1.0851,0.9461,0.8354,0.7406,0.4991,0.1858],"saturday":[0.2845,0.8628,1.3257,1.3388,1.0113,0.8191,0.852,0.7902,0.4865,0.1724],"sunday":[0.2845,0.8628,1.3257,1.3388,1.0113,0.8191,0.852,0.7902,0.4865,0.1724],"holiday":[0.3951,0.9209,1.3077,1.4074,1.2169,0.9482,0.6887,0.5104,0.3889,0.3284]},"zone_factor":{"weekday":{"beast":1.6416,"sea":1.2486,"tropical":0.6916,"herb":0.9634,"monkey":0.9589,"kid":0.8778,"bird":0.6181},"vacation_weekday":{"beast":1.4404,"sea":1.3688,"tropical":1.1651,"herb":0.9662,"monkey":0.8136,"kid":0.6932,"bird":0.5527},"saturday":{"beast":1.5983,"sea":1.2487,"tropical":1.0235,"herb":0.9197,"monkey":1.0107,"kid":0.6648,"bird":0.5342},"sunday":{"beast":1.5579,"sea":1.3435,"tropical":1.1355,"herb":1.0509,"monkey":0.7227,"kid":0.6449,"bird":0.5445},"holiday":{"beast":1.3563,"sea":1.746,"tropical":0.9085,"herb":0.7344,"monkey":0.7733,"kid":0.8873,"bird":0.5943}},"levels":[0.6086,1.2829,1.7919],"weather":{"hot_or_cold":{"visitor_mult":0.668,"indoor_share_of_visitors":0.507},"rain":{"visitor_mult":0.545,"indoor_share_of_visitors":0.479}},"indoor_zones":["sea","tropical"],"pop":{"beast":0.286,"sea":0.2452,"tropical":0.1344,"herb":0.1226,"monkey":0.1086,"kid":0.0774,"bird":0.0258}};
+let SURVEY = SURVEY_BUILTIN, SURVEY_SRC = 'builtin';
+// 공휴일·연휴 (대체공휴일·선거일 포함)
+const HOLIDAYS = new Set([
+  "2026-01-01", "2026-02-16", "2026-02-17", "2026-02-18", "2026-03-01", "2026-03-02",
+  "2026-05-01", "2026-05-05", "2026-05-24", "2026-05-25", "2026-06-03", "2026-06-06",
+  "2026-07-17", "2026-08-15", "2026-08-17", "2026-09-24", "2026-09-25", "2026-09-26",
+  "2026-10-03", "2026-10-05", "2026-10-09", "2026-12-25", "2027-01-01", "2027-02-06",
+  "2027-02-07", "2027-02-08", "2027-02-09", "2027-03-01", "2027-05-01", "2027-05-03",
+  "2027-05-05", "2027-05-13", "2027-06-06", "2027-07-17", "2027-07-19", "2027-08-15",
+  "2027-08-16", "2027-09-14", "2027-09-15", "2027-09-16", "2027-10-03", "2027-10-04",
+  "2027-10-09", "2027-10-11", "2027-12-25", "2027-12-27",
+]);
+// 초등학교 방학 (대략값): [시작, 끝] — 이 기간의 평일은 '방학 중 평일'
+const VACATIONS = [["2025-12-31", "2026-03-01"], ["2026-07-24", "2026-08-23"], ["2026-12-31", "2027-03-01"], ["2027-07-23", "2027-08-22"], ["2027-12-31", "2028-03-01"]];
+const kstKey = (ms = Date.now()) => new Date(ms + 9 * 3600e3).toISOString().slice(0, 10);
+function dayTypeOf(key) {
+  if (HOLIDAYS.has(key)) return 'holiday';
+  const [y, m, d] = key.split('-').map(Number), dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+  if (dow === 6) return 'saturday';
+  if (dow === 0) return 'sunday';
+  return VACATIONS.some(([s, e]) => key >= s && key <= e) ? 'vacation_weekday' : 'weekday';
+}
+function seasonOf(key) {
+  const m = Number(key.slice(5, 7));
+  return m >= 3 && m <= 5 ? 'spring' : m >= 6 && m <= 8 ? 'summer' : m >= 9 && m <= 11 ? 'autumn' : 'winter';
+}
+// 오늘 t분(0시부터)일 때 그 구역의 예상 붐빔 지수
+function surveyIndex(zoneId, t) {
+  const M = SURVEY, key = kstKey(), d = dayTypeOf(key), sh = M.hour_shape[d], zf = M.zone_factor[d];
+  if (!sh || !zf) return null;
+  const hh = t / 60 - 0.5 - M.hours[0], i0 = Math.floor(hh), f = hh - i0;          // 시간 칸 가운데끼리 보간
+  const at = i => sh[Math.max(0, Math.min(sh.length - 1, i))];
+  let idx = M.day_mult[d] * M.season_mult[seasonOf(key)] * (at(i0) * (1 - f) + at(i0 + 1) * f);
+  let z = zf[zoneId] ?? 1;
+  // 관리자가 정한 현재 기온이 아주 덥거나(30℃ 이상) 추우면(0℃ 이하): 방문객 감소 + 실내 구역 쏠림 (설문 응답 비율)
+  const w = typeof S !== 'undefined' && (S.temp >= 30 || S.temp <= 0) ? M.weather.hot_or_cold : null;
+  if (w) {
+    idx *= w.visitor_mult;
+    const all = Object.values(zf).reduce((s, v) => s + v, 0), ind = M.indoor_zones.reduce((s, k) => s + (zf[k] || 0), 0);
+    z = (1 - w.indoor_share_of_visitors) * z + (M.indoor_zones.includes(zoneId) && ind ? w.indoor_share_of_visitors * z * all / ind : 0);
+  }
+  return idx * z;
+}
+// 지수 → 0~1 혼잡도. 설문 등급 경계(한산/보통/조금 붐빔/붐빔)를 사이트 3단계 기준(0.34 / 0.67)에 맞춤
+function surveyCrowd(a, t) {
+  const x = surveyIndex(a.zone || a.id, t); if (x == null || !Number.isFinite(x)) return null;
+  const [q1, q2, q3] = SURVEY.levels, P = [[0, 0.05], [q1, 0.34], [q2, 0.52], [q3, 0.67], [q3 * 2, 0.95]];
+  for (let i = 1; i < P.length; i++) if (x <= P[i][0]) return clamp(P[i - 1][1] + (P[i][1] - P[i - 1][1]) * (x - P[i - 1][0]) / (P[i][0] - P[i - 1][0]));
+  return 0.95;
+}
+// '상관없이 모든 구역'에서 시간이 모자랄 때: 같은 개수 조합끼리 비교할 때만 설문 인기를 조금 더함 (분 단위)
+const SURVEY_POP_W = 20;
+const popBonus = list => SURVEY_POP_W * list.reduce((s, a) => s + (SURVEY.pop[a.id] || 0), 0);
+// 관리자가 재학습해서 올린 모델(zoo/model) — 형식·숫자 범위가 맞을 때만 사용
+function surveyFromRemote(m) {
+  const D = ['weekday', 'vacation_weekday', 'saturday', 'sunday', 'holiday'], SE = ['spring', 'summer', 'autumn', 'winter'];
+  const num = (v, lo, hi) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi;
+  if (!m || typeof m !== 'object' || !Array.isArray(m.hours) || !Array.isArray(m.levels)) return null;
+  const H = m.hours.length;
+  if (!D.every(d => num(m.day_mult?.[d], 0.05, 20) && Array.isArray(m.hour_shape?.[d]) && m.hour_shape[d].length === H
+      && m.hour_shape[d].every(v => num(v, 0, 20)) && ANIMALS.every(a => num(m.zone_factor?.[d]?.[a.id], 0.05, 20)))) return null;
+  if (!SE.every(s => num(m.season_mult?.[s], 0.05, 20))) return null;
+  const lv = m.levels.slice(0, 3).map(l => l?.max);
+  if (!lv.every(v => num(v, 0.01, 50)) || !(lv[0] < lv[1] && lv[1] < lv[2])) return null;
+  const pz = m.preference?.zones, pp = m.preference?.overall?.zone_prob;
+  const pop = Array.isArray(pz) && Array.isArray(pp) ? Object.fromEntries(pz.map((z, i) => [z, num(pp[i], 0, 1) ? pp[i] : 0])) : SURVEY_BUILTIN.pop;
+  const wv = k => (num(m.weather?.[k]?.visitor_mult, 0, 1) && num(m.weather?.[k]?.indoor_share_of_visitors, 0, 1)) ? m.weather[k] : SURVEY_BUILTIN.weather[k];
+  return { version: String(m.version || ''), rows: m.sources?.survey_rows, hours: m.hours, day_mult: m.day_mult, season_mult: m.season_mult,
+    hour_shape: m.hour_shape, zone_factor: m.zone_factor, levels: lv, weather: { hot_or_cold: wv('hot_or_cold'), rain: wv('rain') },
+    indoor_zones: SURVEY_BUILTIN.indoor_zones, pop };
+}
+async function pullSurveyModel() {
+  try {
+    const r = surveyFromRemote(await fbReq('/model'));
+    SURVEY = r || SURVEY_BUILTIN; SURVEY_SRC = r ? 'remote' : 'builtin';
+  } catch (_) { /* 못 받으면 내장 모델 그대로 */ }
+}
 function baselineCrowd(a, t) {
   const p = profileCrowd(a, t); if (p != null) return clamp(p);
-  const h = t / 60; return clamp((0.2 + 0.6 * Math.exp(-((h - 14) ** 2) / 3)) * a.pop);   // 기록이 없으면 기본 공식
+  const s = surveyCrowd(a, t); if (s != null) return s;                                  // 기록이 없으면 설문 기준
+  const h = t / 60; return clamp((0.2 + 0.6 * Math.exp(-((h - 14) ** 2) / 3)) * a.pop);   // 둘 다 안 되면 기본 공식
 }
 function baselineActive(a, t) {
   let p = 0.45;
@@ -1652,7 +1737,7 @@ function plan() {
         const sub = list.filter((_, i) => m & (1 << i));
         const r = bestRoute(sub, undefined, undefined, deadline);
         if (!fits(r)) continue;
-        if (!bestR || sub.length > bestSet.length || (sub.length === bestSet.length && r.cost < bestR.cost)) { bestSet = sub; bestR = r; }
+        if (!bestR || sub.length > bestSet.length || (sub.length === bestSet.length && r.cost - popBonus(sub) < bestR.cost - popBonus(bestSet))) { bestSet = sub; bestR = r; }
       }
       dropped = list.filter(a => !bestSet.includes(a));
       list = bestSet; res = bestR;
@@ -1703,7 +1788,8 @@ function plan() {
     const CL = crowdNames();
     const cl = crowdLevel(s.crowd), nl = crowdLevel(nowCrowd);
     const cls = cl === 3 ? 'bad' : cl === 1 ? 'good' : '';
-    const past = profileCrowd(s.a, s.arrive) != null ? tr(' · 📊 지난 기록 기준', ' · 📊 from past records') : '';
+    const past = profileCrowd(s.a, s.arrive) != null ? tr(' · 📊 지난 기록 기준', ' · 📊 from past records')
+      : surveyCrowd(s.a, s.arrive) != null ? tr(' · 📋 설문 기준', ' · 📋 from survey') : '';
     chips.push(nl === cl ? `<span class="chip ${cls}">👥 ${CL[cl]}${past}</span>`
       : `<span class="chip ${cls}">${tr(`👥 지금 ${CL[nl]} → 도착 때 ${CL[cl]} 예상`, `👥 ${CL[nl]} now → ${CL[cl]} when you arrive`)}${past}</span>`);
     if (s.live) chips.push(`<span class="chip live">${tr(`📡 지금 혼잡도 ${Math.round(S.sensors[s.a.id].crowd * 100)}% 실측 반영`, `📡 Live crowd ${Math.round(S.sensors[s.a.id].crowd * 100)}% used`)}</span>`);
@@ -1868,6 +1954,7 @@ renderEndTime();
 renderMap(null);
 refresh();
 setInterval(refresh, 15000);
+pullSurveyModel(); setInterval(pullSurveyModel, 10 * 60 * 1000);   // 관리자가 재학습한 모델이 있으면 사용
 if ($('zoneAdmin')) {
   $('zoneAdmin').addEventListener('click', e => {
     const b = e.target.closest('[data-crowd]'); if (!b || b.disabled) return;
